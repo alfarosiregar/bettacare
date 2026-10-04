@@ -708,8 +708,15 @@ def analyze_features(request: Request, data: FeatureAnalysisRequest):
         if "glcm" in features:
             glcm = features["glcm"]
             prompt += f"Tekstur GLCM: Kontras ({glcm.get('contrast', 0):.3f}), Korelasi ({glcm.get('correlation', 0):.3f}), Energi ({glcm.get('energy', 0):.3f}), Homogenitas ({glcm.get('homogeneity', 0):.3f})\n"
-
-        prompt += f"Jelaskan apakah nilai-nilai ini mendukung kesimpulan ikan {'sehat' if data.classification == 'SEHAT' else 'sakit'}."
+        if data.classification == "SEHAT":
+            prompt += "Jelaskan secara ringkas bagaimana keteraturan tekstur dan kecerahan warna ini mendukung kondisi ikan cupang yang prima dan sehat."
+        else:
+            prompt += (
+                "Karena hasil klasifikasi adalah TIDAK SEHAT, jelaskan anomali tekstur GLCM/warna tersebut dan sebutkan potensi indikasi "
+                "1 atau 2 penyakit yang paling relevan dari 4 penyakit utama cupang: "
+                "Busuk Sirip (Fin Rot), Jamur (Fungus), Dropsy (Sisik Nanas), atau White Spot (Bintik Putih). "
+                "Sertakan rekomendasi penanganan singkat yang tepat."
+            )
 
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {
