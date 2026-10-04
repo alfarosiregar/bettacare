@@ -12,8 +12,8 @@ export const DISEASE_DATA = [
       'Jika dibiarkan, pembusukan dapat mencapai pangkal tubuh.'
     ],
     treatment: 'Ganti 50% air segera. Tambahkan garam ikan dan obat anti-bakteri (seperti Methylene Blue atau Acriflavine) sesuai dosis. Jaga suhu air tetap di angka 26-28°C.',
-    sourceTitle: 'Gejala dan Penanganan Busuk Sirip (Fin Rot)',
-    sourceUrl: 'https://jurnal.ugm.ac.id/jfs'
+    sourceTitle: 'Diagnosis & Penanganan Penyakit Fin Rot pada Cupang (Jurnal Algoritma)',
+    sourceUrl: 'https://jurnal.itg.ac.id/index.php/algoritma/article/view/636'
   },
   {
     id: 2,
@@ -27,8 +27,8 @@ export const DISEASE_DATA = [
       'Ikan terlihat lemas dan berdiam diri di dasar akuarium.'
     ],
     treatment: 'Isolasi ikan di akuarium karantina. Gunakan obat anti-jamur khusus ikan atau Methylene Blue. Naikkan suhu air ke 28-30°C karena jamur tidak menyukai suhu hangat.',
-    sourceTitle: 'Kajian Infeksi Jamur Pada Ikan Cupang Hias',
-    sourceUrl: 'https://ejournal.undip.ac.id/'
+    sourceTitle: 'Pengobatan Infeksi Jamur Saprolegnia sp. Alami (Jurnal Borneo Akuatika)',
+    sourceUrl: 'https://openjurnal.unmuhpnk.ac.id/JBA/article/view/7344'
   },
   {
     id: 3,
@@ -43,8 +43,8 @@ export const DISEASE_DATA = [
       'Ikan kehilangan keseimbangan saat berenang.'
     ],
     treatment: 'Sangat sulit disembuhkan jika sudah tahap lanjut. Karantina ikan, berikan obat antibiotik spektrum luas (seperti Kanamycin), dan tambahkan garam epsom (Epsom Salt) untuk membantu menarik cairan keluar dari tubuh ikan.',
-    sourceTitle: 'Identifikasi Bakteri Penyebab Dropsy',
-    sourceUrl: 'https://journal.ipb.ac.id/index.php/jkti'
+    sourceTitle: 'Diagnosis Klinis Penyakit Dropsy pada Ikan Cupang (Jurnal Budidarma)',
+    sourceUrl: 'https://ejurnal.stmik-budidarma.ac.id/index.php/mib/article/view/3414'
   },
   {
     id: 4,
@@ -59,7 +59,7 @@ export const DISEASE_DATA = [
       'Ikan menjadi sangat lesu dan diam di permukaan atau dasar air.'
     ],
     treatment: 'Parasit ini sangat sensitif terhadap panas. Segera naikkan suhu air menjadi 29-30°C selama 7-10 hari berturut-turut. Gunakan obat khusus anti-Ich atau Methylene Blue sesuai anjuran.',
-    sourceTitle: 'Parasitologi Ikan: Siklus Hidup Ichthyophthirius',
-    sourceUrl: 'https://e-journal.unair.ac.id/JIPK'
+    sourceTitle: 'Identifikasi dan Prevalensi Ektoparasit pada Ikan Cupang (Intek Akuakultur)',
+    sourceUrl: 'https://ojs.umrah.ac.id/index.php/intek/article/view/4990'
   }
 ];
