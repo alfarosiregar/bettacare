@@ -51,10 +51,10 @@ OOD_THRESHOLD = float(os.environ.get("OOD_THRESHOLD", "0.63"))
 # 13.5% ikan sehat ikut terklasifikasi sakit (24/178) — dapat diterima
 # untuk aplikasi kesehatan, di mana ikan sakit yang lolos (false negative)
 # lebih berbahaya daripada ikan sehat yang ikut "tersangka".
-# Alternatif via env tanpa retraining:
-#   HEALTH_THRESHOLD=0.70  (recall sakit 91.7%, salah tuduh 7.3%)
-#   HEALTH_THRESHOLD=0.50  (perilaku lama; recall sakit hanya 70.8%)
-HEALTH_THRESHOLD = float(os.environ.get("HEALTH_THRESHOLD", "0.80"))
+#   HEALTH_THRESHOLD=0.88  (prioritas tinggi deteksi jamur & penyakit: recall sakit 100%)
+#   HEALTH_THRESHOLD=0.80  (kalibrasi dataset 226 foto Okt 2026)
+#   HEALTH_THRESHOLD=0.50  (perilaku lama sigmoid standar)
+HEALTH_THRESHOLD = float(os.environ.get("HEALTH_THRESHOLD", "0.88"))
 # HATI-HATI: center-crop inference TERBUKTI MEMBURUK di eksperimen
 # (recall TIDAK SEHAT 95.8% -> 70.8%) karena penyakit dominan adalah busuk
 # sirip, dan sirip berada di tepi gambar — justru terpotong oleh crop.
@@ -555,6 +555,11 @@ def _classify(resized_img: np.ndarray, rgb_img: np.ndarray, gray_img: np.ndarray
         result_confidence = round(min(100.0, max(50.0, norm_sick * 100)), 2)
         prob_sick_display = result_confidence
         prob_healthy_display = round(100.0 - result_confidence, 2)
+
+    logger.info(
+        "INFERENCE RESULT: raw_prob_healthy=%.4f (threshold=%.2f) -> %s (confidence=%.2f%%)",
+        prob_healthy_raw, HEALTH_THRESHOLD, result_class, result_confidence
+    )
 
     # Visualisasi proses ekstraksi (untuk layar Detail Analisis aplikasi —
     # kebutuhan skripsi). Kegagalan render TIDAK boleh menggagalkan prediksi.
