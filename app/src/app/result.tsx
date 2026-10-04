@@ -604,9 +604,9 @@ export default function ResultScreen() {
         error?.code === 'ECONNREFUSED' ||
         error?.name === 'TypeError'
       ) {
-        // Tidak ada koneksi ke backend (server mati, URL salah, atau beda jaringan)
+        // Tidak ada koneksi ke backend (server offline, jaringan HP terputus, atau diblokir provider)
         message =
-          `Tidak dapat terhubung ke server (${API_BASE}).\n\nPastikan:\n• Backend sudah berjalan\n• Ponsel & PC berada di WiFi yang sama\n• IP di EXPO_PUBLIC_API_URL masih valid\n• Coba buka di browser HP: ${API_BASE}/health`;
+          `Tidak dapat terhubung ke server (${API_BASE}).\n\nKemungkinan penyebab:\n• Koneksi internet ponsel terputus atau sinyal tidak stabil\n• Operator seluler/WiFi membatasi koneksi ke server\n\nUntuk memastikan, coba buka URL berikut di browser HP:\n${API_BASE}/health`;
       } else {
         // Error tak terduga lainnya
         message = `Terjadi kesalahan tidak terduga: ${error?.message || 'Unknown error'}`;
