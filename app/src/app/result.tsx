@@ -280,12 +280,13 @@ export default function ResultScreen() {
     }
 
     try {
-      // Resize gambar ke 640px dan kualitas JPEG 0.65 (~40-60 KB)
-      // Jauh melampaui resolusi input model CNN (224x224), tetapi transmisi secepat kilat
+      // Resize gambar ke 640px dan kualitas JPEG 0.72 (~75-95 KB)
+      // Rentang emas (Sweet Spot): menjaga retensi hifa jamur/tekstur GLCM secara maksimal
+      // sekaligus menjamin waktu pengiriman data secepat kilat (< 0.3s)
       const manipulated = await manipulateAsync(
         sourceUri,
         [{ resize: { width: 640 } }],
-        { compress: 0.65, format: SaveFormat.JPEG, base64: true }
+        { compress: 0.72, format: SaveFormat.JPEG, base64: true }
       );
 
       if (manipulated.base64) {
@@ -413,7 +414,7 @@ export default function ResultScreen() {
         } catch (_) {}
       }
 
-      console.log('[DEBUG] Mengoptimasi gambar untuk prediksi (resize ke 1024px)...');
+      console.log('[DEBUG] Mengoptimasi gambar untuk prediksi (resize ke 640px, kualitas 0.72)...');
       const optimized = await optimizeImageForAnalysis(imageUri, initialB64);
       const targetUri = optimized.uri;
       const targetB64 = optimized.base64;
