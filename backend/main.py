@@ -718,6 +718,8 @@ def analyze_features(request: Request, data: FeatureAnalysisRequest):
                 "Sertakan rekomendasi penanganan singkat yang tepat."
             )
 
+        prompt += " Tuliskan dalam format teks polos (plain text) tanpa simbol markdown atau tanda bintang (**)."
+
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {
             "Authorization": f"Bearer {groq_api_key}",
@@ -734,7 +736,10 @@ def analyze_features(request: Request, data: FeatureAnalysisRequest):
         req = urllib.request.Request(url, data=json.dumps(payload).encode('utf-8'), headers=headers, method='POST')
         with urllib.request.urlopen(req, timeout=30) as response:
             res_data = json.loads(response.read().decode('utf-8'))
-            return {"analysis": res_data['choices'][0]['message']['content']}
+            raw_analysis = res_data['choices'][0]['message']['content'] or ""
+            # Bersihkan sisa format markdown (misal tanda bintang tebal **) agar teks tampil rapi di aplikasi
+            clean_analysis = raw_analysis.replace('**', '').replace('__', '').strip()
+            return {"analysis": clean_analysis}
     except urllib.error.HTTPError as e:
         error_body = e.read().decode()
         logger.error(f"Groq API HTTP Error: {e.code} - {error_body}")
