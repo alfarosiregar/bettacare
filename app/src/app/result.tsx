@@ -21,6 +21,7 @@ import AnalysisInsights, {
   OodWarningCard,
   TechnicalDetailsCard,
 } from '../components/AnalysisInsights';
+import MarkdownText from '../components/MarkdownText';
 import ImageViewerModal from '../components/ImageViewerModal';
 import ImageModalHeader from '../components/ImageModalHeader';
 import Animated, {
@@ -764,7 +765,7 @@ export default function ResultScreen() {
                  <Text style={{ color: colors.textMuted }}>Sedang menganalisis fitur dengan AI...</Text>
               </View>
             ) : (
-              <Text style={[styles.aiText, { color: colors.text }]}>{aiAnalysis}</Text>
+              <MarkdownText content={aiAnalysis || ''} style={[styles.aiText, { color: colors.text }]} />
             )}
           </FadeIn>
         )}

@@ -21,6 +21,7 @@ import AnalysisInsights, {
   OodWarningCard,
   TechnicalDetailsCard,
 } from '../components/AnalysisInsights';
+import MarkdownText from '../components/MarkdownText';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 export default function HistoryDetailScreen() {
@@ -155,7 +156,7 @@ export default function HistoryDetailScreen() {
               <MaterialCommunityIcons name="robot-outline" size={24} color={colors.primary} />
               <Text style={[styles.aiTitle, { color: colors.text }]}>Kesimpulan</Text>
             </View>
-            <Text style={[styles.aiText, { color: colors.text }]}>{item.ai_analysis}</Text>
+            <MarkdownText content={item.ai_analysis} style={[styles.aiText, { color: colors.text }]} />
           </View>
         )}
 
