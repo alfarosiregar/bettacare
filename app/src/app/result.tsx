@@ -280,11 +280,12 @@ export default function ResultScreen() {
     }
 
     try {
-      // Resize gambar ke lebar ideal (1024px) dan kualitas JPEG 0.8
+      // Resize gambar ke 640px dan kualitas JPEG 0.65 (~40-60 KB)
+      // Jauh melampaui resolusi input model CNN (224x224), tetapi transmisi secepat kilat
       const manipulated = await manipulateAsync(
         sourceUri,
-        [{ resize: { width: 1024 } }],
-        { compress: 0.8, format: SaveFormat.JPEG, base64: true }
+        [{ resize: { width: 640 } }],
+        { compress: 0.65, format: SaveFormat.JPEG, base64: true }
       );
 
       if (manipulated.base64) {
@@ -427,7 +428,7 @@ export default function ResultScreen() {
             const err: any = new Error('Waktu permintaan habis (timeout). Koneksi internet lambat atau server sedang sibuk.');
             err.code = 'ECONNABORTED';
             reject(err);
-          }, 60000);
+          }, 90000);
         });
         try {
           return await Promise.race([p, timeoutPromise]);
@@ -436,7 +437,7 @@ export default function ResultScreen() {
         }
       };
 
-      const runPredictBase64 = (b64: string, timeoutMs: number = 20000) =>
+      const runPredictBase64 = (b64: string, timeoutMs: number = 30000) =>
         axios
           .post(
             `${API_BASE}/predict_base64`,
@@ -445,7 +446,6 @@ export default function ResultScreen() {
               headers: {
                 'Content-Type': 'application/json',
                 Accept: 'application/json',
-                Connection: 'close',
               },
               timeout: timeoutMs,
             }
@@ -481,7 +481,7 @@ export default function ResultScreen() {
               console.log(
                 `[DEBUG] /predict_base64 attempt ${attempt}/${maxRetries + 1} (payload: ${Math.round(targetB64.length / 1024)} KB)`
               );
-              return await runPredictBase64(targetB64, 20000);
+              return await runPredictBase64(targetB64, 30000);
             } catch (err: any) {
               lastErr = err;
               console.warn(`[DEBUG] attempt ${attempt} gagal:`, err?.message || err?.code);
