@@ -1,0 +1,10 @@
+dataset/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.venv/
+train_model.py
+test_full_dataset.py
+train_rerun_v2.log
+eval_report.txt

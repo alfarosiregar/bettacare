@@ -58,14 +58,10 @@ npm run start:tunnel
 
 File konfigurasi berada di `app/.env`:
 ```env
-EXPO_PUBLIC_API_URL=http://10.104.175.68:8000
+EXPO_PUBLIC_API_URL=http://103.93.135.30
 ```
 
-> 💡 **Penting:** Jika laptop Anda berganti jaringan Wi-Fi, periksa IP baru laptop dengan perintah:
-> ```powershell
-> ipconfig
-> ```
-> Cari bagian **Wireless LAN adapter Wi-Fi** -> **IPv4 Address**, lalu perbarui nilai `EXPO_PUBLIC_API_URL` di `app/.env`.
+Backend produksi telah berjalan di server VPS (`http://103.93.135.30`). Aplikasi mobile akan langsung berkomunikasi ke server tersebut.
 
 ---
 

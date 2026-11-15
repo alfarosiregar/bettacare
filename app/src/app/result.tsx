@@ -44,8 +44,8 @@ const API_BASE = (() => {
     const trimmed = RAW_API_URL.replace(/\/+$/, '');
     return trimmed.endsWith('/predict') ? trimmed.slice(0, -'/predict'.length) : trimmed;
   }
-  // Fallback default ke server VPS Biznet Gio yang selalu aktif
-  return 'http://103.89.0.244';
+  // Fallback default ke server VPS yang selalu aktif
+  return 'http://103.93.135.30';
 })();
 const PREDICT_URL = `${API_BASE}/predict`;
 const ANALYZE_URL = `${API_BASE}/analyze_features`;
