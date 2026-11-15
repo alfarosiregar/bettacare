@@ -16,6 +16,14 @@
         "EXPO_PUBLIC_API_URL": "http://103.93.135.30"
       }
     },
+    "production-apk": {
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "http://103.93.135.30"
+      }
+    },
     "production": {
       "android": {
         "buildType": "app-bundle"
