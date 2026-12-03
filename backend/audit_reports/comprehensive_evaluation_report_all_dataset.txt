@@ -1,0 +1,173 @@
+EVALUASI KOMPREHENSIF MODEL BETTACARE
+==============================================================================
+Jumlah citra dievaluasi : 226
+Distribusi label asli    : {'SEHAT': 178, 'TIDAK_SEHAT': 48}
+Threshold utama         : 0.89 (hasil kalibrasi validation, decision_threshold.json)
+
+DEFINISI KELAS POSITIF: TIDAK_SEHAT (penyakit) — TP_sick, FN_sick, FP_healthy, TN_healthy.
+False negative = ikan sakit diprediksi SEHAT (paling berbahaya untuk skrining).
+
+CONFUSION MATRIX (disease-positive = TIDAK_SEHAT):
+                     prediksi TIDAK_SEHAT   prediksi SEHAT
+  aktual TIDAK_SEHAT         44                  4
+  aktual SEHAT              119                 59
+
+METRIK PADA THRESHOLD 0.89:
+  Accuracy                 : 45.58%
+  Kelas TIDAK_SEHAT       : precision=26.99%, recall=91.67%, specificity=33.15%, F1=41.71%
+  Kelas SEHAT              : precision=93.65%, recall=33.15%, F1=48.96%
+
+PERBANDINGAN THRESHOLD:
+| Threshold | Accuracy | Recall TIDAK | Precision TIDAK | Specificity TIDAK | F1 TIDAK | Recall SEHAT |
+|---|---|---|---|---|---|---|
+| 0.50 | 79.20% | 47.92% | 51.11% | 87.64% | 49.46% | 87.64% |
+| 0.80 | 68.58% | 79.17% | 38.38% | 65.73% | 51.70% | 65.73% |
+| 0.88 | 49.56% | 89.58% | 28.29% | 38.76% | 43.00% | 38.76% |
+| 0.89 | 45.58% | 91.67% | 26.99% | 33.15% | 41.71% | 33.15% |
+| 0.95 | 23.89% | 100.00% | 21.82% | 3.37% | 35.82% | 3.37% |
+
+ERROR BREAKDOWN (threshold utama) — total misklasifikasi: 123 citra:
+  Per format:
+    HEIC: 21 error / 40 citra
+    JPG: 102 error / 186 citra
+  Per kecerahan (rata-rata grayscale 224x224):
+    gelap (90-110): 2 error / 6 citra
+    normal-rendah (110-130): 102 error / 187 citra
+    normal-tinggi (130-150): 19 error / 33 citra
+
+FALSE POSITIVE (sehat diprediksi TIDAK SEHAT) — 119 citra:
+  IMG_6192.HEIC | HEIC | fish_id=FISH_H_034 | prob_healthy=0.0155 | brightness=117.2
+  IMG_6216.HEIC | HEIC | fish_id=FISH_H_036 | prob_healthy=0.0923 | brightness=118.9
+  IMG_6201.HEIC | HEIC | fish_id=FISH_H_035 | prob_healthy=0.1084 | brightness=119.9
+  IMG_6217.HEIC | HEIC | fish_id=FISH_H_036 | prob_healthy=0.1179 | brightness=118.9
+  IMG_6197.HEIC | HEIC | fish_id=FISH_H_035 | prob_healthy=0.1217 | brightness=117.8
+  IMG_6194.HEIC | HEIC | fish_id=FISH_H_034 | prob_healthy=0.1406 | brightness=120.3
+  IMG_6198.HEIC | HEIC | fish_id=FISH_H_035 | prob_healthy=0.1536 | brightness=116.7
+  IMG_6215.HEIC | HEIC | fish_id=FISH_H_036 | prob_healthy=0.1568 | brightness=117.9
+  IMG_6193.HEIC | HEIC | fish_id=FISH_H_034 | prob_healthy=0.1645 | brightness=119.9
+  IMG_6199.HEIC | HEIC | fish_id=FISH_H_035 | prob_healthy=0.1846 | brightness=120.0
+  IMG_6200.HEIC | HEIC | fish_id=FISH_H_035 | prob_healthy=0.1850 | brightness=117.9
+  IMG_6196.HEIC | HEIC | fish_id=FISH_H_035 | prob_healthy=0.1958 | brightness=138.6
+  IMG_6202.HEIC | HEIC | fish_id=FISH_H_035 | prob_healthy=0.1966 | brightness=120.1
+  IMG_6212.HEIC | HEIC | fish_id=FISH_H_036 | prob_healthy=0.2170 | brightness=120.2
+  IMG_6195.HEIC | HEIC | fish_id=FISH_H_034 | prob_healthy=0.2329 | brightness=116.8
+  IMG_6214.HEIC | HEIC | fish_id=FISH_H_036 | prob_healthy=0.2457 | brightness=124.6
+  IMG_6213.HEIC | HEIC | fish_id=FISH_H_036 | prob_healthy=0.3299 | brightness=120.9
+  IMG_6221.HEIC | HEIC | fish_id=FISH_H_037 | prob_healthy=0.3588 | brightness=115.3
+  IMG_6218.HEIC | HEIC | fish_id=FISH_H_037 | prob_healthy=0.3600 | brightness=115.6
+  IMG_5225.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.4305 | brightness=122.0
+  IMG_6219.HEIC | HEIC | fish_id=FISH_H_037 | prob_healthy=0.4390 | brightness=115.8
+  IMG_6220.HEIC | HEIC | fish_id=FISH_H_037 | prob_healthy=0.4554 | brightness=115.7
+  IMG_5223.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.6181 | brightness=121.0
+  IMG_5221.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.6390 | brightness=124.3
+  IMG_5224.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.6808 | brightness=121.0
+  IMG_5271.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.6830 | brightness=131.9
+  IMG_5277.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.6852 | brightness=122.2
+  IMG_5222.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.6888 | brightness=123.4
+  IMG_5267.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.6980 | brightness=127.5
+  IMG_5329.jpg | JPG | fish_id=FISH_H_018 | prob_healthy=0.7017 | brightness=128.1
+  IMG_5268.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.7023 | brightness=128.4
+  IMG_5278.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.7046 | brightness=124.9
+  IMG_5234.jpg | JPG | fish_id=FISH_H_003 | prob_healthy=0.7124 | brightness=125.9
+  IMG_5331.jpg | JPG | fish_id=FISH_H_019 | prob_healthy=0.7131 | brightness=122.7
+  IMG_5252.jpg | JPG | fish_id=FISH_H_008 | prob_healthy=0.7139 | brightness=128.0
+  IMG_5291.jpg | JPG | fish_id=FISH_H_013 | prob_healthy=0.7161 | brightness=129.2
+  IMG_5250.jpg | JPG | fish_id=FISH_H_008 | prob_healthy=0.7306 | brightness=130.8
+  IMG_5236.jpg | JPG | fish_id=FISH_H_004 | prob_healthy=0.7379 | brightness=146.6
+  IMG_5269.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.7457 | brightness=128.8
+  IMG_5235.jpg | JPG | fish_id=FISH_H_003 | prob_healthy=0.7499 | brightness=126.1
+  IMG_5522.jpg | JPG | fish_id=FISH_H_031 | prob_healthy=0.7547 | brightness=135.5
+  IMG_5354.jpg | JPG | fish_id=FISH_H_022 | prob_healthy=0.7562 | brightness=127.4
+  IMG_5266.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.7594 | brightness=126.0
+  IMG_5288.jpg | JPG | fish_id=FISH_H_013 | prob_healthy=0.7627 | brightness=129.9
+  IMG_5265.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.7652 | brightness=127.7
+  IMG_5298.jpg | JPG | fish_id=FISH_H_015 | prob_healthy=0.7724 | brightness=132.2
+  IMG_5231.jpg | JPG | fish_id=FISH_H_003 | prob_healthy=0.7728 | brightness=125.9
+  IMG_5355.jpg | JPG | fish_id=FISH_H_022 | prob_healthy=0.7737 | brightness=127.3
+  IMG_5501.jpg | JPG | fish_id=FISH_H_029 | prob_healthy=0.7782 | brightness=119.5
+  IMG_5357.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.7792 | brightness=121.3
+  IMG_5241.jpg | JPG | fish_id=FISH_H_005 | prob_healthy=0.7805 | brightness=126.0
+  IMG_5376.jpg | JPG | fish_id=FISH_H_024 | prob_healthy=0.7817 | brightness=123.8
+  IMG_5283.jpg | JPG | fish_id=FISH_H_012 | prob_healthy=0.7853 | brightness=123.1
+  IMG_5312.jpg | JPG | fish_id=FISH_H_017 | prob_healthy=0.7915 | brightness=130.0
+  IMG_5521.jpg | JPG | fish_id=FISH_H_031 | prob_healthy=0.7920 | brightness=134.0
+  IMG_5299.jpg | JPG | fish_id=FISH_H_015 | prob_healthy=0.7927 | brightness=134.3
+  IMG_5358.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.7933 | brightness=118.3
+  IMG_5359.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.7943 | brightness=123.2
+  IMG_5272.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.7952 | brightness=133.4
+  IMG_5488.jpg | JPG | fish_id=FISH_H_028 | prob_healthy=0.7968 | brightness=120.3
+  IMG_5504.jpg | JPG | fish_id=FISH_H_029 | prob_healthy=0.7991 | brightness=115.9
+  IMG_5523.jpg | JPG | fish_id=FISH_H_031 | prob_healthy=0.8031 | brightness=136.8
+  IMG_5239.jpg | JPG | fish_id=FISH_H_004 | prob_healthy=0.8072 | brightness=147.0
+  IMG_5262.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.8083 | brightness=129.0
+  IMG_5377.jpg | JPG | fish_id=FISH_H_024 | prob_healthy=0.8164 | brightness=126.2
+  IMG_5244.jpg | JPG | fish_id=FISH_H_007 | prob_healthy=0.8183 | brightness=120.7
+  IMG_5284.jpg | JPG | fish_id=FISH_H_012 | prob_healthy=0.8228 | brightness=124.7
+  IMG_5297.jpg | JPG | fish_id=FISH_H_015 | prob_healthy=0.8232 | brightness=132.3
+  IMG_5375.jpg | JPG | fish_id=FISH_H_024 | prob_healthy=0.8238 | brightness=124.4
+  IMG_5356.jpg | JPG | fish_id=FISH_H_022 | prob_healthy=0.8259 | brightness=127.6
+  IMG_5296.jpg | JPG | fish_id=FISH_H_014 | prob_healthy=0.8267 | brightness=128.7
+  IMG_5248.jpg | JPG | fish_id=FISH_H_007 | prob_healthy=0.8275 | brightness=123.4
+  IMG_5300.jpg | JPG | fish_id=FISH_H_015 | prob_healthy=0.8285 | brightness=131.3
+  IMG_5282.jpg | JPG | fish_id=FISH_H_012 | prob_healthy=0.8321 | brightness=122.6
+  IMG_5353.jpg | JPG | fish_id=FISH_H_022 | prob_healthy=0.8327 | brightness=122.9
+  IMG_5246.jpg | JPG | fish_id=FISH_H_007 | prob_healthy=0.8378 | brightness=122.5
+  IMG_5254.jpg | JPG | fish_id=FISH_H_008 | prob_healthy=0.8386 | brightness=129.9
+  IMG_5419.jpg | JPG | fish_id=FISH_H_026 | prob_healthy=0.8399 | brightness=119.3
+  IMG_5362.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.8407 | brightness=123.4
+  IMG_5352.jpg | JPG | fish_id=FISH_H_022 | prob_healthy=0.8411 | brightness=121.5
+  IMG_5273.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.8422 | brightness=132.1
+  IMG_5333.jpg | JPG | fish_id=FISH_H_019 | prob_healthy=0.8439 | brightness=122.7
+  IMG_5309.jpg | JPG | fish_id=FISH_H_016 | prob_healthy=0.8461 | brightness=106.8
+  IMG_5361.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.8475 | brightness=123.1
+  IMG_5369.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.8476 | brightness=125.4
+  IMG_5366.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.8499 | brightness=118.7
+  IMG_5332.jpg | JPG | fish_id=FISH_H_019 | prob_healthy=0.8500 | brightness=122.8
+  IMG_5274.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.8501 | brightness=132.7
+  IMG_5264.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.8524 | brightness=129.9
+  IMG_5276.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.8534 | brightness=126.0
+  IMG_5251.jpg | JPG | fish_id=FISH_H_008 | prob_healthy=0.8545 | brightness=127.9
+  IMG_5303.jpg | JPG | fish_id=FISH_H_015 | prob_healthy=0.8558 | brightness=133.0
+  IMG_5263.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.8559 | brightness=129.4
+  IMG_5360.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.8581 | brightness=122.4
+  IMG_5314.jpg | JPG | fish_id=FISH_H_017 | prob_healthy=0.8582 | brightness=131.7
+  IMG_5535.jpg | JPG | fish_id=FISH_H_033 | prob_healthy=0.8618 | brightness=118.0
+  IMG_5341.jpg | JPG | fish_id=FISH_H_020 | prob_healthy=0.8677 | brightness=129.2
+  IMG_5368.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.8683 | brightness=127.2
+  IMG_5420.jpg | JPG | fish_id=FISH_H_026 | prob_healthy=0.8696 | brightness=120.1
+  IMG_5310.jpg | JPG | fish_id=FISH_H_017 | prob_healthy=0.8703 | brightness=131.1
+  IMG_5379.jpg | JPG | fish_id=FISH_H_024 | prob_healthy=0.8704 | brightness=123.2
+  IMG_5242.jpg | JPG | fish_id=FISH_H_006 | prob_healthy=0.8750 | brightness=126.4
+  IMG_5343.jpg | JPG | fish_id=FISH_H_021 | prob_healthy=0.8764 | brightness=120.6
+  IMG_5285.jpg | JPG | fish_id=FISH_H_012 | prob_healthy=0.8765 | brightness=121.2
+  IMG_5280.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.8768 | brightness=129.4
+  IMG_5367.jpg | JPG | fish_id=FISH_H_023 | prob_healthy=0.8771 | brightness=128.5
+  IMG_5539.jpg | JPG | fish_id=FISH_H_033 | prob_healthy=0.8773 | brightness=116.3
+  IMG_5295.jpg | JPG | fish_id=FISH_H_014 | prob_healthy=0.8790 | brightness=128.3
+  IMG_5306.jpg | JPG | fish_id=FISH_H_016 | prob_healthy=0.8797 | brightness=104.4
+  IMG_5335.jpg | JPG | fish_id=FISH_H_019 | prob_healthy=0.8831 | brightness=124.2
+  IMG_5281.jpg | JPG | fish_id=FISH_H_012 | prob_healthy=0.8845 | brightness=121.6
+  IMG_5491.jpg | JPG | fish_id=FISH_H_028 | prob_healthy=0.8850 | brightness=129.4
+  IMG_5334.jpg | JPG | fish_id=FISH_H_019 | prob_healthy=0.8858 | brightness=122.7
+  IMG_5290.jpg | JPG | fish_id=FISH_H_013 | prob_healthy=0.8863 | brightness=129.6
+  IMG_5540.jpg | JPG | fish_id=FISH_H_033 | prob_healthy=0.8873 | brightness=117.6
+  IMG_5279.jpg | JPG | fish_id=FISH_H_011 | prob_healthy=0.8886 | brightness=123.4
+  IMG_5525.jpg | JPG | fish_id=FISH_H_032 | prob_healthy=0.8888 | brightness=120.0
+  IMG_5344.jpg | JPG | fish_id=FISH_H_021 | prob_healthy=0.8891 | brightness=122.8
+  IMG_5397.jpg | JPG | fish_id=FISH_H_025 | prob_healthy=0.8895 | brightness=120.9
+
+FALSE NEGATIVE (sakit diprediksi SEHAT) — 4 citra:
+  IMG_5374.jpg | JPG | fish_id=FISH_U_005 | prob_healthy=0.9288 | brightness=123.3
+  IMG_5373.jpg | JPG | fish_id=FISH_U_005 | prob_healthy=0.9183 | brightness=127.9
+  IMG_5371.jpg | JPG | fish_id=FISH_U_005 | prob_healthy=0.9169 | brightness=121.5
+  IMG_5372.jpg | JPG | fish_id=FISH_U_005 | prob_healthy=0.9123 | brightness=127.8
+
+CATATAN GEJALA DINI:
+Dataset tidak memiliki label stadium/gejala dini yang terverifikasi. Daftar
+false negative di atas adalah kandidat kegagalan deteksi yang perlu diperiksa
+manual; JANGAN labeli sebagai 'gejala dini' tanpa verifikasi pakar.
+
+CATATAN METODOLOGIS:
+Evaluasi seluruh 226 citra (IN-SAMPLE, bukan test independen). Gunakan hanya untuk breakdown format/kecerahan; angka performa utama tetap dari group-aware test split.
+Ambang deployment 0.89 dibaca dari backend/decision_threshold.json (dipilih di validation oleh calibrate_threshold.py). Ambang 0.50/0.80/0.88/0.95 ditampilkan sebagai pembanding.
+Metrik specificity TIDAK_SEHAT = proporsi ikan sehat yang benar diprediksi sehat (true negative rate untuk penyakit).

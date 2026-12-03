@@ -1,20 +1,4 @@
-/**
- * Konversi data URI (base64) menjadi file di cache untuk kebutuhan zoom.
- *
- * LATAR (bug zoom): react-native-image-viewing menentukan dimensi gambar
- * memakai `Image.getSize()` native, yang di Android/Expo Go GAGAL memuat
- * data URI besar (onError → dimensi 0x0 → gambar dirender 0x0 → layar
- * hitam/polos saat zoom, meski thumbnail <Image> tampil normal karena
- * komponen itu tidak butuh dimensi awal).
- *
- * Solusi: tulis base64 ke file cache (expo-file-system) — loader native
- * terbukti mampu memuat file cache buatan sendiri (pola yang sama dengan
- * salinan tampilan di result.tsx) — lalu zoom memakai URI file tersebut.
- *
- * File sengaja TIDAK dihapus otomatis setelah dipakai: URI yang sama sering
- * di-zoom berulang (cache in-memory mencegah tulis ulang), dan file cache
- * dibersihkan OS saat storage penuh / app di-reinstall.
- */
+/** Konversi data URI base64 ke file cache lokal */
 
 import * as FileSystem from 'expo-file-system/legacy';
 

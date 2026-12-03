@@ -1,0 +1,41 @@
+KALIBRASI AMBANG KEPUTUSAN (HEALTH_THRESHOLD)
+==============================================================================
+Protokol split : group-aware (fish_id), seed=42, test=50
+Validasi       : 37 citra (27 SEHAT, 10 TIDAK_SEHAT)
+Test           : 50 citra (39 SEHAT, 11 TIDAK_SEHAT)
+Model          : backend/betta_model.h5
+AUC-ROC        : validation=0.363, test=0.478 (0.5 = tanpa daya pisah)
+
+ATURAN PEMILIHAN:
+  Ambang dipilih HANYA dari validation dengan memaksimalkan Youden's J
+  = recall(TIDAK_SEHAT) + specificity(TIDAK_SEHAT) - 1; tie-break ambang
+  lebih tinggi. Test hanya melaporkan dampaknya, tidak dipakai memilih.
+
+HASIL VALIDATION:
+  Ambang terpilih        : 0.89 (J=0.2593)
+  Recall TIDAK_SEHAT     : 100.00%
+  Specificity TIDAK      : 25.93%
+  Akurasi                : 45.95%
+  Pembanding 0.88        : J=0.1963, recall=90.00%, specificity=29.63%
+
+DAMPAK PADA TEST GROUP-AWARE (50 citra):
+  Ambang terpilih 0.89 : akurasi=38.00%, recall TIDAK=63.64%, precision TIDAK=20.59%, specificity=30.77%, F1 TIDAK=31.11%
+  Ambang lama 0.88       : akurasi=38.00%, recall TIDAK=63.64%, precision TIDAK=20.59%, specificity=30.77%, F1 TIDAK=31.11%
+
+TABEL PERBANDINGAN PADA TEST:
+| Threshold | Accuracy | Recall TIDAK | Precision TIDAK | Specificity TIDAK | F1 TIDAK |
+|---|---|---|---|---|---|
+| 0.50 | 78.00% | 9.09% | 50.00% | 97.44% | 15.38% |
+| 0.80 | 56.00% | 54.55% | 26.09% | 56.41% | 35.29% |
+| 0.88 | 38.00% | 63.64% | 20.59% | 30.77% | 31.11% |
+| 0.89 (terpilih) | 38.00% | 63.64% | 20.59% | 30.77% | 31.11% |
+
+CONFUSION MATRIX PADA AMBANG TERPILIH (positif = TIDAK_SEHAT):
+  TP_sick=7, FN_sick=4, FP_sick=27, TN_sick=12
+
+CATATAN:
+- Ambang ini dioptimalkan untuk skrining (sensitif terhadap ikan sakit),
+  bukan untuk memaksimalkan akurasi mentah.
+- Nilai dipakai serving lewat backend/decision_threshold.json; env
+  HEALTH_THRESHOLD tetap menimpa bila di-set (mis. untuk eksperimen).
+- Kalibrasi diulang setiap model dilatih ulang: python calibrate_threshold.py

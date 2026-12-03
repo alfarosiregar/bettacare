@@ -48,15 +48,15 @@ export default function PrivacyScreen() {
             <View style={styles.listItem}>
               <MaterialCommunityIcons name="camera-lock" size={24} color="#3B82F6" style={styles.listIcon} />
               <View style={styles.listTextContainer}>
-                <Text style={[styles.listTitle, { color: colors.text }]}>Analisis Lokal</Text>
-                <Text style={[styles.listDesc, { color: colors.textMuted }]}>Semua foto ikan yang dipindai melalui kamera diproses langsung pada memori ponsel Anda (On-Device Processing).</Text>
+                <Text style={[styles.listTitle, { color: colors.text }]}>Pemrosesan via Cloud Server</Text>
+                <Text style={[styles.listDesc, { color: colors.textMuted }]}>Foto ikan yang dipindai diunggah ke server inferensi BettaCare (FastAPI) untuk dianalisis oleh model hybrid deep learning. Foto tidak disimpan permanen di server setelah proses inferensi selesai.</Text>
               </View>
             </View>
             <View style={styles.listItem}>
               <MaterialCommunityIcons name="cloud-check-outline" size={24} color="#3B82F6" style={styles.listIcon} />
               <View style={styles.listTextContainer}>
-                <Text style={[styles.listTitle, { color: colors.text }]}>Penyimpanan Cloud Aman</Text>
-                <Text style={[styles.listDesc, { color: colors.textMuted }]}>Data riwayat pindaian Anda disinkronkan secara aman ke Firebase Cloud, memastikan Anda dapat mengaksesnya kapan saja tanpa khawatir hilang.</Text>
+                <Text style={[styles.listTitle, { color: colors.text }]}>Penyimpanan Riwayat di Cloud</Text>
+                <Text style={[styles.listDesc, { color: colors.textMuted }]}>Data riwayat pindaian disinkronkan ke Firebase Realtime Database sehingga dapat diakses kembali dari akun Anda. Data milik akun Anda dilindungi oleh aturan akses Firebase Authentication.</Text>
               </View>
             </View>
           </View>

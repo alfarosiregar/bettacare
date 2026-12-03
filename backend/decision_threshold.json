@@ -1,0 +1,15 @@
+{
+  "health_threshold": 0.89,
+  "selection_split": "validation",
+  "selection_rule": "max Youden's J",
+  "validation_youden_j": 0.2593,
+  "validation_recall_sick": 1.0,
+  "validation_specificity_sick": 0.2593,
+  "test_accuracy": 0.38,
+  "test_recall_sick": 0.6364,
+  "validation_auc": 0.363,
+  "test_auc": 0.4779,
+  "n_val": 37,
+  "n_test": 50,
+  "note": "Dikalibrasi oleh calibrate_threshold.py pada validation group-aware. Ulangi setelah retrain."
+}

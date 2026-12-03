@@ -1,0 +1,88 @@
+SPESIFIKASI RESMI EKSTRAKSI FITUR GLCM & INPUT MODEL
+==============================================================================
+Model: betta_model.h5
+Citra input  : (None, 224, 224, 3) — RGB float32 rentang 0-255
+GLCM input   : (None, 4) — 4 fitur tekstur
+
+4 FITUR GLCM (TIDAK ADA 7 FITUR):
+  1. contrast
+  2. correlation
+  3. energy
+  4. homogeneity
+
+KONFIGURASI RESMI (identik di training & serving):
+  graycomatrix(gray_img, distances=[1], angles=[0], levels=256,
+               symmetric=True, normed=True)
+  Citra grayscale berasal dari resize 224x224 (BGR -> RGB -> grayscale).
+  Jarak=1 piksel, sudut=0 derajat (horizontal), 256 level intensitas.
+
+VALIDASI INPUT MODEL:
+  image_input : (None, 224, 224, 3)  [OK]
+  glcm_input  : (None, 4)  [OK]
+  Layer preprocess_input: mobilenet_preprocess
+  Layer normalisasi GLCM: glcm_batchnorm
+
+AUDIT SUMBER KODE (jumlah pemanggilan graycoprops per fitur):
+  train_model.py: {'graycoprops_calls': 4, 'has_contrast': True, 'has_correlation': True, 'has_energy': True, 'has_homogeneity': True, 'mentions_7_features': False}
+  main.py: {'graycoprops_calls': 4, 'has_contrast': True, 'has_correlation': True, 'has_energy': True, 'has_homogeneity': True, 'mentions_7_features': False}
+  test_full_dataset.py: {'graycoprops_calls': 0, 'has_contrast': False, 'has_correlation': False, 'has_energy': False, 'has_homogeneity': False, 'mentions_7_features': False}
+
+PERTANYAAN No. 9 — GLCM seluruh gambar atau ROI?
+Keputusan implementasi: GLCM dihitung pada SELURUH citra 224x224 hasil
+resize, BUKAN pada ROI tersegmentasi. Alasannya: (1) pipeline training
+dan serving harus identik; (2) segmentasi ikan tidak tersedia saat
+inferensi pengguna; (3) latar akuarium ikut memberi konteks tekstur.
+Konsekuensinya, fitur GLCM memang mencakup latar. Segmentasi/ROI adalah
+future work yang memerlukan model deteksi ikan terpisah.
+
+Eksperimen full-image vs center-ROI 60% (n=20):
+{
+  "n": 20,
+  "full_image": {
+    "contrast": {
+      "mean": 188.49142456054688,
+      "std": 157.76441955566406
+    },
+    "correlation": {
+      "mean": 0.9586244821548462,
+      "std": 0.03319278359413147
+    },
+    "energy": {
+      "mean": 0.03450719267129898,
+      "std": 0.007315743248909712
+    },
+    "homogeneity": {
+      "mean": 0.34841859340667725,
+      "std": 0.05422293022274971
+    }
+  },
+  "center_roi_60pct": {
+    "contrast": {
+      "mean": 49.76173782348633,
+      "std": 40.9609260559082
+    },
+    "correlation": {
+      "mean": 0.9820102453231812,
+      "std": 0.012845457531511784
+    },
+    "energy": {
+      "mean": 0.057575635612010956,
+      "std": 0.01550518162548542
+    },
+    "homogeneity": {
+      "mean": 0.4798848032951355,
+      "std": 0.06551012396812439
+    }
+  },
+  "mean_absolute_difference": {
+    "contrast": 138.72967529296875,
+    "correlation": 0.024112647399306297,
+    "energy": 0.023068442940711975,
+    "homogeneity": 0.13146623969078064
+  }
+}
+
+Interpretasi: perbedaan fitur antara full-image dan ROI menunjukkan bahwa
+pemilihan crop memengaruhi nilai GLCM. Karena training memakai full-image
+(setelah resize), serving WAJIB memakai full-image agar tidak terjadi
+distribution shift tambahan. Angka di atas bukan klaim bahwa ROI lebih baik.

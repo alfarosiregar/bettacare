@@ -1,0 +1,13 @@
+AUDIT GROUP SPLIT (StratifiedGroupKFold / fish_id)
+======================================================================
+Total citra: 226
+Group overlap zero: True
+
+[TRAIN] 139 citra | {'SEHAT': 112, 'TIDAK_SEHAT': 27}
+  fish_id: FISH_H_009, FISH_H_011, FISH_H_012, FISH_H_013, FISH_H_014, FISH_H_015, FISH_H_017, FISH_H_018, FISH_H_019, FISH_H_020, FISH_H_021, FISH_H_022, FISH_H_023, FISH_H_024, FISH_H_025, FISH_H_026, FISH_H_027, FISH_H_028, FISH_H_029, FISH_H_030, FISH_H_031, FISH_H_033, FISH_H_037, FISH_U_003, FISH_U_004, FISH_U_007, FISH_U_008, FISH_U_009, FISH_U_010, FISH_U_011
+[VAL] 37 citra | {'SEHAT': 27, 'TIDAK_SEHAT': 10}
+  fish_id: FISH_H_016, FISH_H_032, FISH_H_034, FISH_H_035, FISH_H_036, FISH_U_006
+[TEST] 50 citra | {'SEHAT': 39, 'TIDAK_SEHAT': 11}
+  fish_id: FISH_H_001, FISH_H_002, FISH_H_003, FISH_H_004, FISH_H_005, FISH_H_006, FISH_H_007, FISH_H_008, FISH_H_010, FISH_U_001, FISH_U_002, FISH_U_005
+
+Aturan: seluruh citra dari satu fish_id hanya berada di satu subset.

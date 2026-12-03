@@ -50,9 +50,10 @@ export default function AboutScreen() {
           <View style={[styles.section, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <Text style={[styles.descText, { color: colors.text }]}>
               BettaCare adalah asisten pintar berbasis kecerdasan buatan (Artificial Intelligence) yang dirancang 
-              khusus untuk membantu para pembudidaya dan penghobi ikan cupang (Betta fish). Aplikasi ini dapat 
-              mendeteksi penyakit umum pada ikan cupang hanya melalui kamera ponsel Anda, serta memberikan 
-              panduan perawatan interaktif untuk menjaga kualitas air dan kesehatan ikan Anda.
+              khusus untuk membantu para pembudidaya dan penghobi ikan cupang (Betta fish). Aplikasi ini membantu 
+              membaca indikator visual kesehatan ikan cupang melalui kamera ponsel Anda, serta memberikan panduan 
+              perawatan interaktif untuk menjaga kualitas air dan kesehatan ikan. Inferensi dijalankan di server 
+              FastAPI, bukan di perangkat, dan hasilnya bukan diagnosis klinis dokter hewan.
             </Text>
           </View>
         </FadeInView>

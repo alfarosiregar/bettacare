@@ -1,0 +1,22 @@
+AUDIT MANIFEST DATASET BETTACARE
+======================================================================
+Generated: 2026-12-03T10:23:24.600547
+Total citra: 226
+  SEHAT       : 178
+  TIDAK_SEHAT : 48
+Proxy individu (fish_id): 48
+  per kelas: {'SEHAT': 37, 'TIDAK_SEHAT': 11}
+Foto per fish_id: min=1, max=13, mean=4.71
+Format: {'JPG': 186, 'HEIC': 40}
+Kamera: {'Apple iPhone 14 Pro Max': 226}
+Duplikasi hash (file ekstra): 0
+EXIF datetime tersedia: 226/226
+Rentang tanggal: 2026-07-18T21:49:42 s/d 2026-09-05T22:43:14
+
+CATATAN METODOLOGIS:
+fish_id adalah proxy sesi pemotretan berbasis EXIF DateTimeOriginal dan jarak nomor berkas. Ini BUKAN identitas individu biologis yang diverifikasi; lihat fish_id_method pada setiap baris.
+
+Rekonsiliasi:
+- Jumlah 226 adalah jumlah FOTO, bukan jumlah individu ikan.
+- Manifest ini memisahkan jumlah foto, proxy sesi/individu, dan distribusi per kelas.
+- Verifikasi identitas biologis individual tetap memerlukan catatan breeding/foto ID.

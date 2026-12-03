@@ -25,7 +25,7 @@ export default function TabLayout() {
         options={{
           title: 'Beranda',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="home-variant" size={26} color={color} />
+            <MaterialCommunityIcons name="home-variant" size={26} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -35,7 +35,7 @@ export default function TabLayout() {
         options={{
           title: 'Riwayat',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="history" size={26} color={color} />
+            <MaterialCommunityIcons name="history" size={26} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -67,7 +67,7 @@ export default function TabLayout() {
         options={{
           title: 'Edukasi',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="book-open-variant" size={24} color={color} />
+            <MaterialCommunityIcons name="book-open-variant" size={24} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />
@@ -77,7 +77,7 @@ export default function TabLayout() {
         options={{
           title: 'Profil',
           tabBarIcon: ({ color }) => (
-            <MaterialCommunityIcons name="account-outline" size={26} color={color} />
+            <MaterialCommunityIcons name="account-outline" size={26} color={typeof color === 'string' ? color : undefined} />
           ),
         }}
       />

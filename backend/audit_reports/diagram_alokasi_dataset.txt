@@ -1,0 +1,56 @@
+VERIFIKASI ALOKASI DATASET
+======================================================================
+Manifest     : /home/darkotech/Aplikasi/ahmad/betta-care-app/backend/dataset_manifest.json
+Total citra  : 226
+Test         : 50 (39 SEHAT, 11 TIDAK_SEHAT)
+Train        : 139 (112 SEHAT, 27 TIDAK_SEHAT)
+Validation   : 37 (27 SEHAT, 10 TIDAK_SEHAT)
+Jumlah       : 50 + 139 + 37 = 226
+Group overlap: True (0%)
+Test groups  : FISH_H_001, FISH_H_002, FISH_H_003, FISH_H_004, FISH_H_005, FISH_H_006, FISH_H_007, FISH_H_008, FISH_H_010, FISH_U_001, FISH_U_002, FISH_U_005
+
+REKONSILIASI ANGKA NASKAH (TASK-DATA-03)
+----------------------------------------------------------------------
+  Total fisik citra              : 226
+  Holdout test group-aware       : 50
+  Cross-validation (train+val)   : 176 (139 train + 37 val)
+  Cek penjumlahan                : 50 + 176 = 226 = 226
+
+  Klaim naskah '180 citra CV' + '50 citra uji' = 230 > 226, sehingga
+  TIDAK mungkin bila seluruh 226 citra adalah populasi yang sama. Angka yang konsisten dengan isi repo adalah CV = 176 citra dan test = 50 citra.
+  Klaim '50 citra uji independen' hanya sah bila 50 citra berasal dari
+  pemotretan terpisah (total populasi 276 = 226 CV + 50 test). Folder
+  backend/dataset/TEST_INDEPENDEN/ tidak ada/kosong, jadi skenario itu
+  belum didukung bukti. Gunakan kalimat: '50 citra uji adalah holdout
+  group-aware yang dieksklusikan dari 226 citra', bukan 'pemotretan terpisah'.
+
+Skema test independen terpisah:
+Tidak ditemukan folder backend/dataset/TEST_INDEPENDEN/ yang berisi citra.
+Maka skenario yang dipakai adalah holdout group-aware dari 226 citra.
+
+DIAGRAM ALOKASI DATASET BETTACARE
+=================================
+
+[Total koleksi fisik: 226 citra]
+   |-- SEHAT       : 178
+   |-- TIDAK_SEHAT : 48
+   |
+   +--> [Test holdout group-aware: 50 citra]
+   |       |-- SEHAT       : 39
+   |       +-- TIDAK_SEHAT : 11
+   |
+   +--> [Sisa untuk train/validation: 176 citra]
+           |-- Train      : 139 citra (SEHAT 112, TIDAK_SEHAT 27)
+           +-- Validation : 37 citra (SEHAT 27, TIDAK_SEHAT 10)
+
+Rekonsiliasi:
+  50 + 139 + 37 = 226 = 226
+  Cross-validation (train + validation) = 139 + 37 = 176 citra.
+  Tidak ada fish_id maupun berkas yang lintas subset (diaudit otomatis).
+
+Catatan:
+  Angka "50 citra uji independen" pada naskah TIDAK dapat dibuktikan sebagai
+  pemotretan terpisah dari isi repo ini. Yang dapat direproduksi adalah
+  holdout group-aware dari 226 citra. Jika 50 citra uji berasal dari
+  pemotretan terpisah, letakkan di backend/dataset/TEST_INDEPENDEN/ dan
+  jalankan ulang script ini.

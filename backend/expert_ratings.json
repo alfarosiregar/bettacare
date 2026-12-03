@@ -1,0 +1,2074 @@
+{
+  "schema_version": "1.0",
+  "status": "TEMPLATE_BELUM_DIISI",
+  "instructions": "Isi rater_1/rater_2/rater_3 dengan \"SEHAT\" atau \"TIDAK_SEHAT\" secara independen. Jangan melihat label folder saat menilai. Simpan sebagai expert_ratings_filled.json lalu jalankan calculate_kappa.py --ratings expert_ratings_filled.json",
+  "criteria": {
+    "SEHAT": [
+      "Sirip utuh dan tidak compang-camping",
+      "Warna tubuh cerah/aktif",
+      "Tidak ada bercak putih seperti kapas",
+      "Sisik rapi, perut tidak membengkak",
+      "Ikan aktif dan nafsu makan normal"
+    ],
+    "TIDAK_SEHAT": [
+      "Sirip robek/memendek/bertepi putih",
+      "Bercak putih seperti kapas (indikasi jamur)",
+      "Perut membengkak atau sisik berdiri (indikasi dropsy)",
+      "Bintik putih kecil seperti garam (indikasi white spot)",
+      "Lemas, diam di dasar, atau kehilangan keseimbangan"
+    ]
+  },
+  "raters": [
+    {
+      "id": "rater_1",
+      "name": "Pakar 1",
+      "competence": "ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi"
+    },
+    {
+      "id": "rater_2",
+      "name": "Pakar 2",
+      "competence": "ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi"
+    },
+    {
+      "id": "rater_3",
+      "name": "Pakar 3",
+      "competence": "ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi"
+    }
+  ],
+  "ratings": [
+    {
+      "sample_id": "IMG_5221.jpg",
+      "fish_id": "FISH_H_001",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5222.jpg",
+      "fish_id": "FISH_H_001",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5223.jpg",
+      "fish_id": "FISH_H_001",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5224.jpg",
+      "fish_id": "FISH_H_001",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5225.jpg",
+      "fish_id": "FISH_H_001",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5226.jpg",
+      "fish_id": "FISH_H_002",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5227.jpg",
+      "fish_id": "FISH_H_002",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5228.jpg",
+      "fish_id": "FISH_H_002",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5229.jpg",
+      "fish_id": "FISH_H_002",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5230.jpg",
+      "fish_id": "FISH_H_002",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5231.jpg",
+      "fish_id": "FISH_H_003",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5232.jpg",
+      "fish_id": "FISH_H_003",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5233.jpg",
+      "fish_id": "FISH_H_003",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5234.jpg",
+      "fish_id": "FISH_H_003",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5235.jpg",
+      "fish_id": "FISH_H_003",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5236.jpg",
+      "fish_id": "FISH_H_004",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5239.jpg",
+      "fish_id": "FISH_H_004",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5241.jpg",
+      "fish_id": "FISH_H_005",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5242.jpg",
+      "fish_id": "FISH_H_006",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5244.jpg",
+      "fish_id": "FISH_H_007",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5246.jpg",
+      "fish_id": "FISH_H_007",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5247.jpg",
+      "fish_id": "FISH_H_007",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5248.jpg",
+      "fish_id": "FISH_H_007",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5249.jpg",
+      "fish_id": "FISH_H_007",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5250.jpg",
+      "fish_id": "FISH_H_008",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5251.jpg",
+      "fish_id": "FISH_H_008",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5252.jpg",
+      "fish_id": "FISH_H_008",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5253.jpg",
+      "fish_id": "FISH_H_008",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5254.jpg",
+      "fish_id": "FISH_H_008",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5255.jpg",
+      "fish_id": "FISH_H_009",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5256.jpg",
+      "fish_id": "FISH_H_009",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5257.jpg",
+      "fish_id": "FISH_H_009",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5258.jpg",
+      "fish_id": "FISH_H_009",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5259.jpg",
+      "fish_id": "FISH_H_009",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5260.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5261.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5262.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5263.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5264.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5265.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5266.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5267.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5268.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5269.jpg",
+      "fish_id": "FISH_H_010",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5271.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5272.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5273.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5274.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5275.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5276.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5277.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5278.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5279.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5280.jpg",
+      "fish_id": "FISH_H_011",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5281.jpg",
+      "fish_id": "FISH_H_012",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5282.jpg",
+      "fish_id": "FISH_H_012",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5283.jpg",
+      "fish_id": "FISH_H_012",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5284.jpg",
+      "fish_id": "FISH_H_012",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5285.jpg",
+      "fish_id": "FISH_H_012",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5286.jpg",
+      "fish_id": "FISH_H_013",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5287.jpg",
+      "fish_id": "FISH_H_013",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5288.jpg",
+      "fish_id": "FISH_H_013",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5289.jpg",
+      "fish_id": "FISH_H_013",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5290.jpg",
+      "fish_id": "FISH_H_013",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5291.jpg",
+      "fish_id": "FISH_H_013",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5292.jpg",
+      "fish_id": "FISH_H_014",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5293.jpg",
+      "fish_id": "FISH_H_014",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5294.jpg",
+      "fish_id": "FISH_H_014",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5295.jpg",
+      "fish_id": "FISH_H_014",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5296.jpg",
+      "fish_id": "FISH_H_014",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5297.jpg",
+      "fish_id": "FISH_H_015",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5298.jpg",
+      "fish_id": "FISH_H_015",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5299.jpg",
+      "fish_id": "FISH_H_015",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5300.jpg",
+      "fish_id": "FISH_H_015",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5301.jpg",
+      "fish_id": "FISH_H_015",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5302.jpg",
+      "fish_id": "FISH_H_015",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5303.jpg",
+      "fish_id": "FISH_H_015",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5304.jpg",
+      "fish_id": "FISH_H_016",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5305.jpg",
+      "fish_id": "FISH_H_016",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5306.jpg",
+      "fish_id": "FISH_H_016",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5307.jpg",
+      "fish_id": "FISH_H_016",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5308.jpg",
+      "fish_id": "FISH_H_016",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5309.jpg",
+      "fish_id": "FISH_H_016",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5310.jpg",
+      "fish_id": "FISH_H_017",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5311.jpg",
+      "fish_id": "FISH_H_017",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5312.jpg",
+      "fish_id": "FISH_H_017",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5313.jpg",
+      "fish_id": "FISH_H_017",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5314.jpg",
+      "fish_id": "FISH_H_017",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5329.jpg",
+      "fish_id": "FISH_H_018",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5331.jpg",
+      "fish_id": "FISH_H_019",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5332.jpg",
+      "fish_id": "FISH_H_019",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5333.jpg",
+      "fish_id": "FISH_H_019",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5334.jpg",
+      "fish_id": "FISH_H_019",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5335.jpg",
+      "fish_id": "FISH_H_019",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5336.jpg",
+      "fish_id": "FISH_H_020",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5337.jpg",
+      "fish_id": "FISH_H_020",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5338.jpg",
+      "fish_id": "FISH_H_020",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5339.jpg",
+      "fish_id": "FISH_H_020",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5340.jpg",
+      "fish_id": "FISH_H_020",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5341.jpg",
+      "fish_id": "FISH_H_020",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5342.jpg",
+      "fish_id": "FISH_H_021",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5343.jpg",
+      "fish_id": "FISH_H_021",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5344.jpg",
+      "fish_id": "FISH_H_021",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5345.jpg",
+      "fish_id": "FISH_H_021",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5346.jpg",
+      "fish_id": "FISH_H_021",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5347.jpg",
+      "fish_id": "FISH_H_021",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5352.jpg",
+      "fish_id": "FISH_H_022",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5353.jpg",
+      "fish_id": "FISH_H_022",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5354.jpg",
+      "fish_id": "FISH_H_022",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5355.jpg",
+      "fish_id": "FISH_H_022",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5356.jpg",
+      "fish_id": "FISH_H_022",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5357.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5358.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5359.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5360.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5361.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5362.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5363.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5364.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5365.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5366.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5367.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5368.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5369.jpg",
+      "fish_id": "FISH_H_023",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5375.jpg",
+      "fish_id": "FISH_H_024",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5376.jpg",
+      "fish_id": "FISH_H_024",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5377.jpg",
+      "fish_id": "FISH_H_024",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5378.jpg",
+      "fish_id": "FISH_H_024",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5379.jpg",
+      "fish_id": "FISH_H_024",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5380.jpg",
+      "fish_id": "FISH_H_024",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5381.jpg",
+      "fish_id": "FISH_H_024",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5397.jpg",
+      "fish_id": "FISH_H_025",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5419.jpg",
+      "fish_id": "FISH_H_026",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5420.jpg",
+      "fish_id": "FISH_H_026",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5471.jpg",
+      "fish_id": "FISH_H_027",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5487.jpg",
+      "fish_id": "FISH_H_028",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5488.jpg",
+      "fish_id": "FISH_H_028",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5489.jpg",
+      "fish_id": "FISH_H_028",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5491.jpg",
+      "fish_id": "FISH_H_028",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5501.jpg",
+      "fish_id": "FISH_H_029",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5504.jpg",
+      "fish_id": "FISH_H_029",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5518.jpg",
+      "fish_id": "FISH_H_030",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5521.jpg",
+      "fish_id": "FISH_H_031",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5522.jpg",
+      "fish_id": "FISH_H_031",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5523.jpg",
+      "fish_id": "FISH_H_031",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5525.jpg",
+      "fish_id": "FISH_H_032",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5527.jpg",
+      "fish_id": "FISH_H_032",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5529.jpg",
+      "fish_id": "FISH_H_032",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5531.jpg",
+      "fish_id": "FISH_H_032",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5532.jpg",
+      "fish_id": "FISH_H_033",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5535.jpg",
+      "fish_id": "FISH_H_033",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5536.jpg",
+      "fish_id": "FISH_H_033",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5537.jpg",
+      "fish_id": "FISH_H_033",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5538.jpg",
+      "fish_id": "FISH_H_033",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5539.jpg",
+      "fish_id": "FISH_H_033",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5540.jpg",
+      "fish_id": "FISH_H_033",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5541.jpg",
+      "fish_id": "FISH_H_033",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6192.HEIC",
+      "fish_id": "FISH_H_034",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6193.HEIC",
+      "fish_id": "FISH_H_034",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6194.HEIC",
+      "fish_id": "FISH_H_034",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6195.HEIC",
+      "fish_id": "FISH_H_034",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6196.HEIC",
+      "fish_id": "FISH_H_035",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6197.HEIC",
+      "fish_id": "FISH_H_035",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6198.HEIC",
+      "fish_id": "FISH_H_035",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6199.HEIC",
+      "fish_id": "FISH_H_035",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6200.HEIC",
+      "fish_id": "FISH_H_035",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6201.HEIC",
+      "fish_id": "FISH_H_035",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6202.HEIC",
+      "fish_id": "FISH_H_035",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6212.HEIC",
+      "fish_id": "FISH_H_036",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6213.HEIC",
+      "fish_id": "FISH_H_036",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6214.HEIC",
+      "fish_id": "FISH_H_036",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6215.HEIC",
+      "fish_id": "FISH_H_036",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6216.HEIC",
+      "fish_id": "FISH_H_036",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6217.HEIC",
+      "fish_id": "FISH_H_036",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6218.HEIC",
+      "fish_id": "FISH_H_037",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6219.HEIC",
+      "fish_id": "FISH_H_037",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6220.HEIC",
+      "fish_id": "FISH_H_037",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6221.HEIC",
+      "fish_id": "FISH_H_037",
+      "class_label_folder": "SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5270.jpg",
+      "fish_id": "FISH_U_001",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5321.jpg",
+      "fish_id": "FISH_U_002",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5322.jpg",
+      "fish_id": "FISH_U_002",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5323.jpg",
+      "fish_id": "FISH_U_002",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5324.jpg",
+      "fish_id": "FISH_U_002",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5325.jpg",
+      "fish_id": "FISH_U_002",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5326.jpg",
+      "fish_id": "FISH_U_003",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5327.jpg",
+      "fish_id": "FISH_U_003",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5328.jpg",
+      "fish_id": "FISH_U_003",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5330.jpg",
+      "fish_id": "FISH_U_003",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5348.jpg",
+      "fish_id": "FISH_U_004",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5349.jpg",
+      "fish_id": "FISH_U_004",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5350.jpg",
+      "fish_id": "FISH_U_004",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5351.jpg",
+      "fish_id": "FISH_U_004",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5370.jpg",
+      "fish_id": "FISH_U_005",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5371.jpg",
+      "fish_id": "FISH_U_005",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5372.jpg",
+      "fish_id": "FISH_U_005",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5373.jpg",
+      "fish_id": "FISH_U_005",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5374.jpg",
+      "fish_id": "FISH_U_005",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5382.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5383.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5384.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5385.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5386.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5387.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5388.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5389.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5390.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_5391.jpg",
+      "fish_id": "FISH_U_006",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6203.HEIC",
+      "fish_id": "FISH_U_007",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6204.HEIC",
+      "fish_id": "FISH_U_007",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6205.HEIC",
+      "fish_id": "FISH_U_007",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6206.HEIC",
+      "fish_id": "FISH_U_007",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6207.HEIC",
+      "fish_id": "FISH_U_008",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6208.HEIC",
+      "fish_id": "FISH_U_008",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6209.HEIC",
+      "fish_id": "FISH_U_008",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6210.HEIC",
+      "fish_id": "FISH_U_008",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6211.HEIC",
+      "fish_id": "FISH_U_008",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6222.HEIC",
+      "fish_id": "FISH_U_009",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6223.HEIC",
+      "fish_id": "FISH_U_010",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6224.HEIC",
+      "fish_id": "FISH_U_010",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6225.HEIC",
+      "fish_id": "FISH_U_010",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6226.HEIC",
+      "fish_id": "FISH_U_010",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6227.HEIC",
+      "fish_id": "FISH_U_010",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6228.HEIC",
+      "fish_id": "FISH_U_011",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6230.HEIC",
+      "fish_id": "FISH_U_011",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6231.HEIC",
+      "fish_id": "FISH_U_011",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    },
+    {
+      "sample_id": "IMG_6232.HEIC",
+      "fish_id": "FISH_U_011",
+      "class_label_folder": "TIDAK_SEHAT",
+      "rater_1": null,
+      "rater_2": null,
+      "rater_3": null,
+      "consensus_note": ""
+    }
+  ]
+}

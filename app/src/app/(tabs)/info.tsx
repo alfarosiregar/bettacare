@@ -70,7 +70,7 @@ export default function InfoScreen() {
           iconColor={colors.primary}
           iconBg={colors.primaryMuted}
           title="Convolutional Neural Network"
-          desc="Model deep learning yang dilatih untuk mengidentifikasi berbagai penyakit ikan cupang dengan akurasi tinggi."
+          desc="Model deep learning yang membantu membaca indikator visual kesehatan ikan cupang (Sehat / Tidak Sehat). Hasilnya bukan diagnosis klinis."
           colors={colors}
         />
         <FeatureCard

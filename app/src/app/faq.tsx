@@ -17,18 +17,23 @@ const CATEGORIES = ['Semua', 'Pemindaian & AI', 'Fitur Aplikasi', 'Akun & Keaman
 const FAQ_DATA: FaqItem[] = [
   {
     category: 'Pemindaian & AI',
-    question: 'Bagaimana cara memindai dan mendiagnosis ikan cupang?',
-    answer: 'Pilih menu "Pindai" di bilah navigasi bawah. Posisikan kamera sejajar dengan ikan di dalam wadah berlatar bersih dengan pencahayaan cukup, lalu tekan tombol jepret. AI kami akan memproses citra dan memberikan hasil diagnosis (Sehat / Tidak Sehat) beserta tingkat keyakinan (confidence score) dalam hitungan detik.'
+    question: 'Bagaimana cara memindai indikator visual kesehatan ikan cupang?',
+    answer: 'Pilih menu "Pindai" di bilah navigasi bawah. Posisikan kamera sejajar dengan ikan di dalam wadah berlatar bersih dengan pencahayaan cukup, lalu tekan tombol jepret. AI akan menganalisis citra dan menampilkan hasil deteksi kondisi visual (Sehat / Tidak Sehat) beserta tingkat keyakinan (confidence score) dalam hitungan detik. Hasil ini bukan diagnosis klinis.'
   },
   {
     category: 'Pemindaian & AI',
-    question: 'Teknologi AI apa yang digunakan untuk diagnosis penyakit?',
+    question: 'Teknologi AI apa yang digunakan untuk membaca indikator visual?',
     answer: 'BettaCare mengadopsi arsitektur multimodal canggih yang menggabungkan Deep Learning MobileNetV2 (untuk klasifikasi fitur visual global) dengan algoritma Gray-Level Co-occurrence Matrix (GLCM) serta analisis intensitas warna RGB (untuk ekstraksi tekstur sisik dan sirip ikan).'
   },
   {
     category: 'Pemindaian & AI',
     question: 'Mengapa hasil scan saya menampilkan "Bukan Ikan Cupang"?',
-    answer: 'Aplikasi dilengkapi modul verifikasi objek Out-of-Distribution (OOD). Apabila gambar yang diambil buram, terlalu gelap, bukan merupakan ikan cupang, atau objek lain di luar domain medis, sistem otomatis menolaknya demi menjaga validitas dan mencegah kesalahan diagnosis medis.'
+    answer: 'Aplikasi dilengkapi modul verifikasi objek Out-of-Distribution (OOD). Apabila gambar yang diambil buram, terlalu gelap, bukan merupakan ikan cupang, atau objek lain di luar domain, sistem otomatis menolaknya demi menjaga validitas dan mencegah kesalahan interpretasi visual.'
+  },
+  {
+    category: 'Pemindaian & AI',
+    question: 'Apakah analisis berjalan di ponsel atau di server?',
+    answer: 'Inferensi berjalan di server FastAPI, bukan di ponsel (bukan on-device). Foto yang Anda pindai dikirim ke server untuk dianalisis oleh model hybrid MobileNetV2 + GLCM, lalu hasilnya dikembalikan ke aplikasi. Foto tidak disimpan permanen di server setelah proses inferensi selesai.'
   },
   {
     category: 'Pemindaian & AI',

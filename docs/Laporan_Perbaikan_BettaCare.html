@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<title>Revisi Aplikasi BettaCare</title>
+<style>
+  @page { size: A4; margin: 13mm 14mm 13mm 14mm; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    color: #1f2a37;
+    font-size: 10.5pt;
+    line-height: 1.47;
+  }
+  h1, h2, h3 { margin: 0; color: #0f3d3e; }
+  h1 { font-size: 25pt; letter-spacing: -0.4pt; line-height: 1.15; }
+  h2 {
+    font-size: 14.5pt; margin-top: 17px; margin-bottom: 7px;
+    break-after: avoid; page-break-after: avoid;
+  }
+  h3 {
+    font-size: 11.5pt; margin-top: 14px; margin-bottom: 4px;
+    break-after: avoid; page-break-after: avoid;
+  }
+  p { margin: 6px 0; }
+  .cover {
+    background: linear-gradient(135deg, #0f3d3e 0%, #126e69 62%, #1f9d8f 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 24px 30px 22px 30px;
+    margin-bottom: 16px;
+  }
+  .cover .kicker {
+    font-size: 9.5pt; letter-spacing: 1.6px; text-transform: uppercase;
+    opacity: 0.85; margin-bottom: 10px;
+  }
+  .cover h1 { color: #ffffff; }
+  .cover .sub {
+    margin-top: 10px; font-size: 11.5pt; line-height: 1.5; opacity: 0.94;
+    max-width: 150mm;
+  }
+  .cover .meta {
+    margin-top: 18px; font-size: 9.5pt; opacity: 0.88;
+    border-top: 1px solid rgba(255,255,255,0.35); padding-top: 10px;
+  }
+  .lead {
+    background: #eef7f5; border-left: 4px solid #1f9d8f;
+    padding: 9px 13px; border-radius: 6px; margin: 10px 0 3px 0;
+  }
+  .lead strong { color: #0f3d3e; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 4px 0; }
+  th, td { text-align: left; padding: 5.5px 8px; vertical-align: top; }
+  thead th {
+    background: #0f3d3e; color: #ffffff; font-size: 9.5pt;
+    letter-spacing: 0.3px; text-transform: uppercase;
+  }
+  tbody tr:nth-child(even) { background: #f4f8f8; }
+  tbody td { border-bottom: 1px solid #dbe6e5; font-size: 9.4pt; }
+  .pill {
+    display: inline-block; padding: 2px 8px; border-radius: 20px;
+    font-size: 8.6pt; font-weight: 700; white-space: nowrap;
+  }
+  .pass { background: #d9f2e3; color: #146c43; }
+  .warn { background: #fff1cc; color: #8a6100; }
+  .fail { background: #fbdada; color: #a51d1d; }
+  .info { background: #dcecfb; color: #12507e; }
+  .cards { display: flex; gap: 10px; margin: 12px 0 6px 0; }
+  .card {
+    flex: 1; border: 1px solid #dbe6e5; border-radius: 10px;
+    padding: 12px 12px 10px 12px; background: #ffffff;
+  }
+  .card .num { font-size: 24pt; font-weight: 800; line-height: 1; }
+  .card .lbl { font-size: 9pt; color: #55636f; margin-top: 4px; }
+  .card.green .num { color: #1a8f5a; }
+  .card.amber .num { color: #c08a00; }
+  .card.red .num { color: #c0392b; }
+  .note {
+    background: #fff8e6; border: 1px solid #f0d58a; border-radius: 10px;
+    padding: 12px 14px; margin: 12px 0;
+  }
+  .note h3 { color: #7a5a00; margin-top: 0; }
+  .danger {
+    background: #fdeeee; border: 1px solid #eeb7b7; border-radius: 10px;
+    padding: 12px 14px; margin: 12px 0;
+  }
+  .danger h3 { color: #a02828; margin-top: 0; }
+  ul { margin: 4px 0 4px 0; padding-left: 20px; }
+  li { margin: 3px 0; }
+  .small { font-size: 9pt; color: #5b6771; }
+  .divider { height: 1px; background: #dbe6e5; margin: 18px 0; }
+  .avoid { break-inside: avoid; page-break-inside: avoid; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  .footer-note {
+    margin-top: 16px; border-top: 1px solid #dbe6e5; padding-top: 8px;
+    font-size: 8.8pt; color: #6b7780;
+  }
+  .two-col { display: flex; gap: 14px; }
+  .two-col > div { flex: 1; }
+  .checklist li { list-style: none; margin-left: -18px; }
+  .checklist li::before { content: "✔  "; color: #1a8f5a; font-weight: 700; }
+  .crosslist li { list-style: none; margin-left: -18px; }
+  .crosslist li::before { content: "✕  "; color: #c0392b; font-weight: 700; }
+</style>
+</head>
+<body>
+
+<h2>1. Revisi yang diminta penguji</h2>
+<p>
+  Waktu sidang, penguji memberi 17 catatan. Catatan itu dibagi menjadi lima
+  bagian supaya lebih mudah dikerjakan. Dari situ, satu bagian belum
+  benar-benar selesai, yaitu penilaian tiga pakar. Bagian lain sudah
+  dikerjakan, walau ada dua hasil yang belum memuaskan.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:27%">Bagian revisi</th>
+      <th style="width:45%">Inti permintaan penguji</th>
+      <th style="width:28%">Yang sudah dikerjakan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>Data lebih jujur</strong> (4 poin)</td>
+      <td>Jumlah ikan dan jumlah foto harus dipisahkan; foto dari ikan yang sama
+        tidak boleh masuk data latihan dan data ujian sekaligus; asal 50 foto uji
+        harus jelas; penilaian tiga pakar harus ada buktinya.</td>
+      <td><span class="pill warn">Sebagian</span><br/>Sudah ada 226 foto dan
+        48 perkiraan sesi ikan. Penilaian tiga pakar belum diisi, jadi bagian ini
+        belum bisa ditutup.</td>
+    </tr>
+    <tr>
+      <td><strong>Model lebih transparan</strong> (5 poin)</td>
+      <td>Buktikan apakah ciri tekstur (pola tekstur foto) menambah akurasi;
+        samakan jumlah ciri; jelaskan jenis keluaran model; tunjukkan proses
+        pengolahan foto;
+        laporkan performa kelas “Tidak Sehat”.</td>
+      <td>        <span class="pill pass">Sudah</span><br/>Ciri teksturnya ada 4,
+        keluarannya berupa satu angka 0–1, dan laporan performa ada. Hasil
+        perbandingan justru belum mendukung anggapan tekstur menambah akurasi.</td>
+    </tr>
+    <tr>
+      <td><strong>Server lebih aman dan terukur</strong> (3 poin)</td>
+      <td>Uji penolakan objek bukan ikan; pisahkan penjelasan AI dari bukti
+        keputusan model; ukur kecepatan server.</td>
+      <td><span class="pill pass">Sudah</span><br/>Uji objek bukan ikan,
+        label AI, dan laporan kecepatan sudah ada. Uji objek bukan ikan masih
+        memakai data perkiraan, belum foto non-ikan nyata.</td>
+    </tr>
+    <tr>
+      <td><strong>Aplikasi tidak menyesatkan</strong> (3 poin)</td>
+      <td>Jangan bilang foto diproses di ponsel kalau sebenarnya di server;
+        ganti kata “diagnosis” menjadi “indikator visual”; bedakan tampilan
+        ciri model dan saran AI.</td>
+      <td><span class="pill pass">Sudah</span><br/>Teks privasi, istilah hasil,
+        dan label AI sudah diperbaiki.</td>
+    </tr>
+    <tr>
+      <td><strong>Bukti audit lengkap</strong> (2 poin)</td>
+      <td>Sediakan satu perintah untuk menjalankan semua pengujian; sediakan
+        diagram cara kerja aplikasi dan server.</td>
+      <td><span class="pill pass">Sudah</span><br/>Pemeriksaan otomatis dan
+        dokumen arsitektur sudah tersedia di folder proyek.</td>
+    </tr>
+  </tbody>
+</table>
+
+<p class="small">
+  Jadi kalau dihitung per bagian: empat bagian sudah, satu bagian masih
+  sebagian. Yang masih terbuka bukan kode aplikasi, tetapi isian penilaian pakar.
+</p>
+
+<h2>2. Perubahan yang paling terlihat pengguna</h2>
+<p>
+  Sebagian besar perbaikan bersifat teknis dan tidak terlihat langsung. Ada
+  empat perubahan yang paling penting karena menyangkut kejujuran informasi ke
+  pengguna.
+</p>
+
+<table>
+  <thead>
+    <tr>
+      <th style="width:28%">Bagian</th>
+      <th style="width:34%">Sebelum perbaikan</th>
+      <th style="width:38%">Setelah perbaikan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Halaman privasi</td>
+      <td>Tertulis foto diproses langsung di ponsel.</td>
+      <td>Diubah menjadi keterangan bahwa foto dikirim ke server untuk
+        dianalisis.</td>
+    </tr>
+    <tr>
+      <td>Istilah di layar hasil</td>
+      <td>“Diagnosis penyakit”.</td>
+      <td>“Indikator visual kesehatan”, dengan catatan bahwa hasilnya bukan
+        diagnosis klinis.</td>
+    </tr>
+    <tr>
+      <td>Penjelasan AI</td>
+      <td>Seolah-olah AI menjelaskan penyebab penyakit.</td>
+      <td>Diberi label “Panduan Perawatan (AI Generatif, Pendukung)”. Model
+        tetap tidak menyebut narasi AI sebagai penyebab keputusan.</td>
+    </tr>
+    <tr>
+      <td>Visualisasi ciri</td>
+      <td>Grafik tekstur tanpa penjelasan.</td>
+      <td>Judulnya diubah menjadi “Visualisasi Distribusi Tekstur GLCM” (pola
+        tekstur foto) agar tidak disangka peta penyakit.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>3. Hasil pengecekan ulang</h2>
+<p>
+  Pemeriksaan dijalankan ulang pada 3 Desember 2026. Hasilnya 11 pemeriksaan
+  lulus, 3 lulus dengan catatan, dan tidak ada yang gagal.
+</p>
+
+<div class="cards avoid">
+  <div class="card green">
+    <div class="num">11</div>
+    <div class="lbl">Pemeriksaan <strong>lulus</strong></div>
+  </div>
+  <div class="card amber">
+    <div class="num">3</div>
+    <div class="lbl">Lulus dengan <strong>catatan</strong></div>
+  </div>
+  <div class="card red">
+    <div class="num">0</div>
+    <div class="lbl">Pemeriksaan <strong>gagal</strong></div>
+  </div>
+</div>
+
+<h3>Yang sudah dipastikan berjalan</h3>
+<ul class="checklist">
+  <li>Server menyala dan model termuat.</li>
+  <li>Halaman pemeriksaan server merespons normal.</li>
+  <li>Unggah dan analisis berhasil untuk ikan sehat maupun tidak sehat.</li>
+  <li>Tampilan aplikasi lolos pemeriksaan tipe tanpa kesalahan.</li>
+  <li>26 pengujian antarmuka lulus, terbagi dalam 5 kelompok.</li>
+  <li>Laporan audit diperbarui dan konsisten dengan pengaturan server.</li>
+</ul>
+
+<h3>Angka yang tercatat</h3>
+<table>
+  <thead>
+    <tr><th style="width:55%">Hal yang diukur</th><th style="width:45%">Hasil</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Jumlah foto dataset</td><td>226 foto, terdiri dari 178 sehat dan 48 tidak sehat</td></tr>
+    <tr><td>Jumlah sesi ikan (perkiraan)</td><td>48 sesi; 37 sehat dan 11 tidak sehat</td></tr>
+    <tr><td>Pembagian data</td><td>139 latih, 37 validasi, 50 uji; tidak ada sesi ikan yang sama di dua bagian</td></tr>
+    <tr><td>Batas keputusan “Sehat”</td><td>89% keyakinan</td></tr>
+    <tr><td>Kecepatan analisis di komputer pengembangan</td><td>Rata-rata 508 ms; 95% permintaan di bawah 844 ms</td></tr>
+    <tr><td>Uji objek bukan ikan</td><td>0% objek luar lolos dan 0% ikan asli ditolak, tetapi masih pada data perkiraan</td></tr>
+  </tbody>
+</table>
+
+<p class="small">
+  Perlu diingat bahwa 226 itu jumlah foto, bukan jumlah ikan. Angka 48 juga
+  bukan jumlah ikan yang sudah diverifikasi satu per satu, melainkan perkiraan
+  sesi pemotretan dari data EXIF.
+</p>
+
+<h2>4. Keterbatasan model</h2>
+
+<div class="danger avoid">
+  <h3>Ini yang paling penting, dan tidak nyaman untuk ditulis</h3>
+  <p>
+    Aplikasi berjalan normal, tapi kemampuan model membedakan ikan sehat dan
+    tidak sehat masih rendah. Pada data uji, skor AUC (kemampuan membedakan,
+    makin dekat 1 makin baik) hanya <strong>0,478</strong>. Nilai 0,5 itu
+    setara menebak. Akibatnya, ikan sehat masih bisa ikut disebut “Tidak Sehat”.
+  </p>
+</div>
+
+<p>
+  Satu foto ikan sehat sempat diuji, dan hasilnya justru “Tidak Sehat” dengan
+  keyakinan 64,1%. Ini bukan salah tampilan. Ini keterbatasan model yang
+  dilatih dari 48 sesi ikan.
+</p>
+<p>
+  Penjelasannya sederhana: model ini seperti siswa yang baru melihat 48 ekor
+  ikan. Ia hafal ciri foto yang pernah dilihat, tetapi belum cukup pengalaman
+  untuk menilai ikan baru. Batas “Sehat” dipasang di 89%, jadi model harus
+  sangat yakin sebelum menyebut ikan sehat. Karena modelnya belum yakin, banyak
+  ikan sehat akhirnya masuk kategori “Tidak Sehat”.
+</p>
+
+<h3>Tiga hal yang masih jadi catatan</h3>
+<table>
+  <thead>
+    <tr><th style="width:38%">Pemeriksaan</th><th style="width:62%">Keadaan sebenarnya</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Penilaian tiga pakar</td>
+      <td>Formulir sudah disiapkan, tetapi belum ada yang mengisi. Dari 226
+        sampel, belum ada satu pun yang lengkap dari tiga penilai. Tanpa isian
+        itu, tingkat kesepakatan pakar belum bisa dihitung. Angka tidak
+        dikarang.</td>
+    </tr>
+    <tr>
+      <td>Uji kesepakatan pakar</td>
+      <td>Yang ada baru uji simulasi untuk memastikan cara hitungnya jalan, bukan
+        kesepakatan pakar yang sebenarnya.</td>
+    </tr>
+    <tr>
+      <td>Perbandingan model</td>
+      <td>Perbandingan sudah dilakukan antara warna saja, tekstur saja, dan
+        gabungan. Hasilnya belum mendukung anggapan bahwa tekstur selalu
+        menambah akurasi. Skor AUC berturut-turut 0,578, 0,484, dan 0,522.
+        Dilaporkan apa adanya.</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2>5. Kesimpulan</h2>
+
+<div class="two-col avoid">
+  <div>
+    <h3>Yang sudah selesai</h3>
+    <ul class="checklist">
+      <li>Revisi teks aplikasi dan peringatan hasil.</li>
+      <li>Pemisahan data berdasarkan sesi ikan, tanpa tumpang tindih.</li>
+      <li>Konsistensi 4 ciri tekstur dan keluaran satu angka 0–1.</li>
+      <li>Perbandingan model serta uji objek bukan ikan dengan data perkiraan.</li>
+      <li>Pemeriksaan otomatis dan dokumen arsitektur.</li>
+    </ul>
+  </div>
+  <div>
+    <h3>Yang belum selesai</h3>
+    <ul class="crosslist">
+      <li>Penilaian tiga pakar dan tingkat kesepakatan yang sebenarnya.</li>
+      <li>Uji objek bukan ikan dengan foto non-ikan nyata.</li>
+      <li>Pelatihan ulang model agar hasilnya lebih layak.</li>
+    </ul>
+  </div>
+</div>
+
+<p>
+  Untuk pengujian aplikasi, silakan coba alur ambil foto, unggah, lihat hasil,
+  dan buka riwayat. Alur itu berjalan normal. Tetapi hasilnya sebaiknya tidak
+  dinilai benar atau salah, karena modelnya masih tahap penelitian dan belum
+  layak dipakai sebagai dasar keputusan perawatan ikan.
+</p>
+
+<div class="footer-note">
+  Laporan ini disusun dari <em>mapping_revisi_aplikasi.txt</em>,
+  <em>INDEX_AUDIT.md</em>, dan hasil audit pada 3 Desember 2026. Angka rinci
+  ada di folder <em>backend/audit_reports/</em>. Versi ini ditulis dengan
+  bahasa sehari-hari, bukan sebagai pengganti laporan skripsi.
+</div>
+
+</body>
+</html>

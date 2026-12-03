@@ -1,0 +1,66 @@
+{
+  "trained_at": "2026-12-01T16:18:11.859780+00:00",
+  "model_file": "betta_model.h5",
+  "protocol": "group-aware (fish_id)",
+  "split_counts": {
+    "train": 139,
+    "val": 37,
+    "test": 50
+  },
+  "split_class_counts": {
+    "train": {
+      "SEHAT": 112,
+      "TIDAK_SEHAT": 27
+    },
+    "val": {
+      "SEHAT": 27,
+      "TIDAK_SEHAT": 10
+    },
+    "test": {
+      "SEHAT": 39,
+      "TIDAK_SEHAT": 11
+    }
+  },
+  "group_overlap_zero": true,
+  "test_groups": [
+    "FISH_H_001",
+    "FISH_H_002",
+    "FISH_H_003",
+    "FISH_H_004",
+    "FISH_H_005",
+    "FISH_H_006",
+    "FISH_H_007",
+    "FISH_H_008",
+    "FISH_H_010",
+    "FISH_U_001",
+    "FISH_U_002",
+    "FISH_U_005"
+  ],
+  "seed": 42,
+  "label_mapping": {
+    "0": "TIDAK_SEHAT",
+    "1": "SEHAT"
+  },
+  "output_activation": "sigmoid",
+  "loss": "BinaryCrossentropy(label_smoothing=0.05)",
+  "glcm_features": [
+    "contrast",
+    "correlation",
+    "energy",
+    "homogeneity"
+  ],
+  "test_metrics": {
+    "n": 50,
+    "confusion_labels_0_1": [
+      [
+        1,
+        10
+      ],
+      [
+        1,
+        38
+      ]
+    ],
+    "accuracy": 0.78
+  }
+}

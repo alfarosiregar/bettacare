@@ -1,0 +1,52 @@
+BENCHMARK OOD — FALSE ACCEPTANCE RATE (FAR) & FALSE REJECTION RATE (FRR)
+==============================================================================
+In-domain : 50 citra ikan (group-aware test split)
+OOD       : 50 citra non-ikan
+Sumber OOD: Proxy offline dari scikit-image (kucing, manusia, cangkir, kamera, roket, teks, koin, bulan, bata, rumput, kerikil) + augmentasi.
+
+DEFINISI (setelah perbaikan logika keputusan):
+  FRR = persentase ikan asli yang DITOLAK (similarity < threshold).
+  FAR = persentase objek non-ikan yang DITERIMA (similarity >= threshold).
+  Keputusan hanya memakai cosine similarity. Sinyal animal-detection
+  bersifat diagnostik dan TIDAK lagi meloloskan objek secara otomatis.
+
+DISTRIBUSI SIMILARITY:
+  In-domain: min=0.747, mean=0.828, max=0.884
+  OOD      : min=0.301, mean=0.388, max=0.528
+  Hewan terdeteksi pada OOD: 20/50 (diagnostik, tidak dipakai untuk menerima citra)
+
+TRADE-OFF FAR vs FRR:
+| Threshold | FRR (ikan ditolak) | FAR (non-ikan diterima) |
+|---|---|---|
+| 0.40 | 0.0% | 34.0% |
+| 0.45 | 0.0% | 18.0% |
+| 0.50 | 0.0% | 2.0% |
+| 0.55 | 0.0% | 0.0% |
+| 0.60 | 0.0% | 0.0% |
+| 0.63 | 0.0% | 0.0% |
+| 0.65 | 0.0% | 0.0% |
+| 0.70 | 0.0% | 0.0% |
+| 0.72 | 0.0% | 0.0% |
+| 0.74 | 0.0% | 0.0% |
+| 0.75 | 2.0% | 0.0% |
+
+Rekomendasi ambang dari benchmark ini: 0.64 (basis: Titik tengah pita separasi [0.528; 0.747] (OOD max .. ikan min)).
+
+JUSTIFIKASI THRESHOLD 0.63 (deployed):
+- Distribusi terpisah: OOD maksimum 0.528 < ikan minimum 0.747.
+- 0.63 berada di dalam pita separasi tersebut, sehingga FRR dan FAR
+  sama-sama 0% pada benchmark ini (bukan angka kebetulan).
+- Batas klaim: benchmark OOD memakai proxy offline. Untuk naskah, ulangi
+  dengan `--ood-dir` berisi foto non-ikan nyata dan laporkan hasilnya.
+
+FAR PER KATEGORI OOD PADA THRESHOLD 0.63:
+  animal: 0.0%
+  object: 0.0%
+  text: 0.0%
+  texture: 0.0%
+
+CATATAN: benchmark default memakai proxy offline, bukan foto jalanan
+nyata. Untuk naskah, ganti dengan `--ood-dir` berisi 50 foto non-ikan
+(kucing, mobil, bunga, manusia, latar kosong) dan laporkan hasilnya.
+
+REPRODUKSI: python benchmark_ood.py --ood-dir /path/ke/foto_non_ikan

@@ -1,7 +1,4 @@
-/**
- * Tipe domain bersama untuk data yang disimpan di Firebase RTDB
- * dan fungsi murni terkait (mudah di-unit-test).
- */
+/** Tipe domain untuk data riwayat dan entitas aplikasi */
 
 export type ClassificationResult = 'SEHAT' | 'TIDAK SEHAT' | 'BUKAN IKAN CUPANG';
 
@@ -94,16 +91,7 @@ export interface MaintenanceLog {
 
 export type HistoryCategory = 'Semua' | 'Sehat' | 'Terinfeksi';
 
-/**
- * Filter riwayat berdasarkan kategori. Dipakai bersama oleh layar riwayat
- * dan layar riwayat terfilter agar perilaku konsisten.
- *
- * - 'Semua'       : semua item
- * - 'Sehat'       : hasil 'SEHAT'
- * - 'Terinfeksi'  : semua hasil selain 'SEHAT' dan 'BUKAN IKAN CUPANG'
- *                   (dulu berbasis daftar penyakit yang tak pernah cocok
- *                   dengan output model SEHAT/TIDAK SEHAT — bug sudah difix)
- */
+/** Filter riwayat berdasarkan kategori */
 export function filterHistoryByCategory<T extends Pick<HistoryItem, 'result'>>(
   history: T[],
   category: HistoryCategory

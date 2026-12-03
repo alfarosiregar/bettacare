@@ -1,0 +1,54 @@
+RELIABILITAS LABEL ANTAR PAKAR (INTER-RATER RELIABILITY)
+==============================================================================
+STATUS: SIMULASI PIPELINE — BUKAN DATA PAKAR SEBENARNYA
+Angka pada laporan ini hanya membuktikan bahwa perhitungan Kappa
+berjalan. JANGAN lampirkan sebagai hasil penilaian pakar pada skripsi.
+
+KRITERIA PENILAIAN (diisi di template):
+  SEHAT       : sirip utuh, warna cerah, tidak ada bercak kapas, sisik rapi, aktif.
+  TIDAK_SEHAT : sirip robek, bercak putih/kapas, perut membengkak/sisik nanas, bintik putih, lemas.
+
+PAKAR:
+  rater_1: Pakar 1 — ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi
+  rater_2: Pakar 2 — ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi
+  rater_3: Pakar 3 — ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi
+
+Total sampel pada file : 226
+Sampel lengkap 3 rater : 226
+Sampel belum lengkap  : 0
+
+HASIL PERHITUNGAN:
+  Percentage Agreement (ketiga rater sama) : 77.88%
+  Rata-rata agreement pairwise            : 85.25%
+  Fleiss' Kappa                           : 0.6205  (Substantial (0.61-0.80))
+  P_bar (observed agreement)              : 0.8525
+  Proporsi kategori (p_j)                 : SEHAT=0.7360, TIDAK_SEHAT=0.2640
+  Konsensus mayoritas vs label folder     : 99.56%
+
+PAIRWISE COHEN'S KAPPA:
+  rater_1 vs rater_2: kappa=0.5825 (Moderate (0.41-0.60)), agreement=83.63%
+    confusion (baris vs kolom):
+      SEHAT       : [147, 20]
+      TIDAK_SEHAT : [17, 42]
+  rater_1 vs rater_3: kappa=0.6656 (Substantial (0.61-0.80)), agreement=87.17%
+    confusion (baris vs kolom):
+      SEHAT       : [153, 14]
+      TIDAK_SEHAT : [15, 44]
+  rater_2 vs rater_3: kappa=0.6144 (Substantial (0.61-0.80)), agreement=84.96%
+    confusion (baris vs kolom):
+      SEHAT       : [149, 15]
+      TIDAK_SEHAT : [19, 43]
+
+INTERPRETASI (Landis & Koch, 1977):
+  <0.00 Poor | 0.00-0.20 Slight | 0.21-0.40 Fair | 0.41-0.60 Moderate
+  0.61-0.80 Substantial | 0.81-1.00 Almost Perfect
+
+CATATAN METODOLOGIS:
+- Penilaian harus independen; pakar tidak melihat label folder/konsensus.
+- Fleiss' Kappa dipakai karena 3 rater menilai semua sampel yang sama.
+- Cohen's Kappa pairwise melengkapi gambaran pasangan rater.
+- Bila ada sampel tidak lengkap, sampel tersebut dikeluarkan dari perhitungan
+  dan jumlahnya dilaporkan di atas.
+
+PERINGATAN: laporan ini adalah SIMULASI. Ganti dengan penilaian pakar
+sungguhan sebelum dilampirkan pada naskah skripsi.

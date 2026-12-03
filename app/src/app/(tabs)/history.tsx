@@ -7,7 +7,7 @@ import ConfirmDeleteModal from '../../components/ConfirmDeleteModal';
 import { resolveImage } from '../../utils/imageResolver';
 import { useRouter } from 'expo-router';
 import { useDatabase } from '../../context/DatabaseContext';
-import { Swipeable } from 'react-native-gesture-handler';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { filterHistoryByCategory, type HistoryCategory } from '../../types/domain';
 
@@ -20,14 +20,11 @@ export default function HistoryScreen() {
   const [deleteId, setDeleteId] = React.useState<string | null>(null);
   const [activeCategory, setActiveCategory] = React.useState<HistoryCategory>('Semua');
 
-  // Filter terpusat di util murni (dipakai juga oleh filtered-history):
-  // 'Terinfeksi' = semua hasil selain SEHAT dan BUKAN IKAN CUPANG.
+  // Filter riwayat berdasarkan kategori aktif
   const filteredHistory = filterHistoryByCategory(history, activeCategory);
 
   const handleHistoryClick = (item: any) => {
-    // Pass image as index or string, but since we use require, we can't easily pass it via URL params natively without stringifying
-    // For mock purposes, we will pass the ID and find it in the details page, or pass the static uri if it was a web url.
-    // Since we are using local requires, passing it via router params will serialize it to a number (asset id).
+    // Navigasi ke detail riwayat dengan ID
     router.push({
       pathname: '/history-detail',
       params: { id: item.id }
@@ -80,7 +77,7 @@ export default function HistoryScreen() {
           const isHealthy = item.result === 'SEHAT';
           return (
             <FadeInView delay={index * 50} key={item.id}>
-              <Swipeable renderRightActions={() => renderRightActions(item.id)}>
+              <ReanimatedSwipeable renderRightActions={() => renderRightActions(item.id)}>
                 <Pressable 
                   style={[styles.historyCard, { backgroundColor: colors.card, borderColor: colors.border }]}
                   onPress={() => handleHistoryClick(item)}
@@ -97,7 +94,7 @@ export default function HistoryScreen() {
                     <Text style={[isHealthy ? styles.statusText : styles.statusTextErr, { color: isHealthy ? colors.primary : colors.danger }]}>{item.result}</Text>
                   </View>
                 </Pressable>
-              </Swipeable>
+              </ReanimatedSwipeable>
             </FadeInView>
           );
         })}

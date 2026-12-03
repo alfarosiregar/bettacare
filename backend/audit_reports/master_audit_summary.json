@@ -1,0 +1,167 @@
+{
+  "generated_at": "2026-12-03T10:28:02.738559",
+  "duration_seconds": 281.6,
+  "overall": "PASS",
+  "counts": {
+    "PASS": 11,
+    "WARN": 3,
+    "FAIL": 0
+  },
+  "steps": [
+    {
+      "key": "dataset",
+      "title": "Manifest & audit dataset",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python audit_dataset.py",
+      "status": "PASS",
+      "evidence": "226 citra; SEHAT=178, TIDAK_SEHAT=48; duplikasi hash=0",
+      "caveat": "Manifest 226 citra, 48 grup proxy fish_id.",
+      "reports": [
+        "backend/audit_reports/dataset_manifest_summary.txt"
+      ]
+    },
+    {
+      "key": "allocation",
+      "title": "Alokasi group-aware",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python verify_dataset_allocation.py",
+      "status": "PASS",
+      "evidence": "Test=50, Train=139, Val=37; 50+139+37=226; CV=176; overlap fish_id=0%",
+      "caveat": "Holdout group-aware; bukan test pemotretan terpisah. Klaim '180 CV' dikoreksi.",
+      "reports": [
+        "backend/audit_reports/diagram_alokasi_dataset.txt"
+      ]
+    },
+    {
+      "key": "kappa_template",
+      "title": "Template penilaian pakar",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python calculate_kappa.py --output /home/darkotech/Aplikasi/ahmad/betta-care-app/backend/audit_reports/inter_rater_reliability_template_status.txt",
+      "status": "WARN",
+      "evidence": "Template 226 sampel siap; 0/226 terisi 3 rater (belum dapat dihitung)",
+      "caveat": "WARN: angka Kappa pakar belum ada; jangan mengarang.",
+      "reports": [
+        "backend/audit_reports/inter_rater_reliability_template_status.txt"
+      ]
+    },
+    {
+      "key": "kappa_demo",
+      "title": "Pipeline Kappa (simulasi)",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python calculate_kappa.py --demo --output /home/darkotech/Aplikasi/ahmad/betta-care-app/backend/audit_reports/inter_rater_reliability.txt",
+      "status": "WARN",
+      "evidence": "Pipeline Kappa terbukti berjalan (SIMULASI, bukan data pakar)",
+      "caveat": "WARN: hanya validasi perhitungan, bukan reliabilitas pakar.",
+      "reports": [
+        "backend/audit_reports/inter_rater_reliability.txt"
+      ]
+    },
+    {
+      "key": "glcm",
+      "title": "Spesifikasi GLCM & input model",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python export_model_specs.py",
+      "status": "PASS",
+      "evidence": "4 fitur (contrast, correlation, energy, homogeneity); input (None,4)",
+      "caveat": "GLCM dihitung pada seluruh citra 224x224, bukan ROI.",
+      "reports": [
+        "backend/audit_reports/glcm_specification.txt"
+      ]
+    },
+    {
+      "key": "architecture",
+      "title": "Arsitektur model final",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python dump_model_architecture.py",
+      "status": "PASS",
+      "evidence": "Dense(1) sigmoid; BCE label_smoothing=0.05; input GLCM 4",
+      "caveat": "Metadata optimizer/loss diambil dari source training, bukan file .h5.",
+      "reports": [
+        "backend/audit_reports/model_architecture_summary.txt"
+      ]
+    },
+    {
+      "key": "preprocessing",
+      "title": "Integritas preprocessing",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python test_preprocessing_integrity.py",
+      "status": "PASS",
+      "evidence": "Input 0-255, preprocess satu kali di graph; max diff=0; tanpa StandardScaler",
+      "caveat": "Audit membandingkan training dan serving.",
+      "reports": [
+        "backend/audit_reports/preprocessing_audit.txt"
+      ]
+    },
+    {
+      "key": "calibration",
+      "title": "Kalibrasi ambang keputusan",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python calibrate_threshold.py",
+      "status": "PASS",
+      "evidence": "threshold=0.89 dipilih di validation (Youden's J); test recall TIDAK=63.64%, accuracy=38.00%, AUC=0.478",
+      "caveat": "Angka test tidak dipakai untuk memilih ambang. PERINGATAN: AUC test=0.48 (mendekati 0.5) — model group-aware belum terbukti punya daya pisah pada ikan baru; ambang hanya kompromi operasional.",
+      "reports": [
+        "backend/audit_reports/threshold_calibration.txt",
+        "backend/decision_threshold.json"
+      ]
+    },
+    {
+      "key": "serving_contract",
+      "title": "Kontrak serving (ambang/label/OOD/LLM)",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python test_serving_contract.py",
+      "status": "PASS",
+      "evidence": "ambang/label/OOD/LLM/frontend konsisten dengan kontrak",
+      "caveat": "Kontrak diuji terhadap kode serving dan teks aplikasi.",
+      "reports": [
+        "backend/audit_reports/serving_contract.txt"
+      ]
+    },
+    {
+      "key": "eval_test",
+      "title": "Evaluasi group-aware 50 citra",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python test_full_dataset.py --direct",
+      "status": "PASS",
+      "evidence": "n=50, threshold=0.89 (== serving): recall TIDAK=63.64%, specificity=30.77%",
+      "caveat": "Model dilatih ulang dengan split group-aware; test bebas leakage; split evaluasi == split training.",
+      "reports": [
+        "backend/audit_reports/comprehensive_evaluation_report.txt"
+      ]
+    },
+    {
+      "key": "eval_all",
+      "title": "Evaluasi seluruh 226 citra (in-sample)",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python test_full_dataset.py --direct --all",
+      "status": "PASS",
+      "evidence": "n=226 (in-sample), threshold=0.89: recall TIDAK=91.67%, specificity=33.15%",
+      "caveat": "In-sample; hanya untuk breakdown format/kecerahan.",
+      "reports": [
+        "backend/audit_reports/comprehensive_evaluation_report_all_dataset.txt"
+      ]
+    },
+    {
+      "key": "ood",
+      "title": "Benchmark OOD FAR/FRR",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python benchmark_ood.py",
+      "status": "PASS",
+      "evidence": "threshold 0.63: FRR=0.0%, FAR=0.0% (pita separasi 0.528–0.747)",
+      "caveat": "WARN: OOD proxy scikit-image, bukan foto jalanan nyata.",
+      "reports": [
+        "backend/audit_reports/ood_benchmark_report.txt"
+      ]
+    },
+    {
+      "key": "latency",
+      "title": "Benchmark latensi per komponen",
+      "command": "/home/darkotech/Aplikasi/ahmad/betta-care-app/backend/../.venv/bin/python benchmark_latency.py --n 100",
+      "status": "PASS",
+      "evidence": "n=100; median=508 ms, P95=844 ms, P99=1126 ms (CPU dev)",
+      "caveat": "Bukan SLA VPS produksi; ukur ulang di target.",
+      "reports": [
+        "backend/audit_reports/latency_benchmark_report.txt"
+      ]
+    },
+    {
+      "key": "ablation",
+      "title": "Ablation study 3 model (5-fold)",
+      "command": "(memakai laporan yang ada)",
+      "status": "WARN",
+      "evidence": "5-fold: recall TIDAK hybrid=55.6±35.8%, RGB=54.4±14.2%; ΔAUC berpasangan=-0.055±0.212 (menang 3/5 fold)",
+      "caveat": "WARN: tidak ada bukti konsisten GLCM menambah kinerja (ΔAUC berpasangan tidak searah mayoritas fold); variansi tinggi.",
+      "reports": [
+        "backend/audit_reports/ablation_study_results.txt"
+      ]
+    }
+  ]
+}

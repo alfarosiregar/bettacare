@@ -1,16 +1,4 @@
-/**
- * Jembatan data hasil capture kamera → layar Result.
- *
- * LATAR BELAKANG (bug Android/Expo Go):
- * `FileSystem.uploadAsync` gagal membaca file cache kamera hasil
- * `takePictureAsync` (SDK 57) dengan error native
- * `java.io.IOException: Location ... isn't readable` — terjadi SEBELUM
- * request HTTP dikirim. Solusinya: kirim langsung base64 dari memori
- * (hasil `takePictureAsync({ base64: true })`), tanpa menyentuh file.
- *
- * Modul ini menyimpan output capture terakhir agar tidak lewat router
- * params (base64 besar akan melampaui batas URL Intent Android).
- */
+/** Store in-memory untuk menyimpan data capture kamera */
 
 export interface CaptureData {
   /** Base64 murni TANPA prefix data URI (bila tersedia dari kamera). */

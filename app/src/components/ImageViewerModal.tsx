@@ -144,7 +144,7 @@ export default function ImageViewerModal({
       statusBarTranslucent={true}
     >
       <GestureHandlerRootView style={styles.container}>
-        <StatusBar barStyle="light-content" backgroundColor="rgba(0,0,0,0.95)" />
+        <StatusBar barStyle="light-content" />
 
         {/* Header (Tombol Tutup) */}
         <View style={styles.headerContainer}>

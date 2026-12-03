@@ -1,0 +1,674 @@
+================================================================================
+MAPPING REVISI APLIKASI BETTACARE BERDASARKAN HASIL SIDANG/SEMINAR HASIL
+================================================================================
+Dokumen Sumber  : Review_Seminar_Hasil_Ahmad_Affandi_Silaen.pdf
+Nama Mahasiswa  : Ahmad Affandi Silaen (NIM: 4213550041)
+Program Studi   : S-1 Ilmu Komputer
+Judul Skripsi   : Klasifikasi Kesehatan Ikan Cupang Menggunakan Ekstraksi Fitur 
+                  RGB dan GLCM Berbasis Convolutional Neural Network
+Status Telaah   : REVISI MAYOR (Catatan Review 18-11-2026)
+Tujuan Dokumen  : Panduan kerja komprehensif dan actionable untuk dieksekusi 
+                  oleh AI Agent pada codebase BettaCare (Backend & Frontend Mobile)
+Tanggal Mapping : 30 November 2026
+================================================================================
+
+--------------------------------------------------------------------------------
+PETUNJUK EKSEKUSI UNTUK AI AGENT
+--------------------------------------------------------------------------------
+1. Repositori ini terdiri dari dua komponen utama:
+   - Backend Python (FastAPI, TensorFlow/Keras, OpenCV, Scikit-Image, Scikit-Learn)
+     di direktori `./backend/`
+   - Frontend Mobile (React Native / Expo, TypeScript) di direktori `./app/`
+2. Setiap tugas (TASK) di bawah ini telah dipetakan dari catatan penguji, lengkap 
+   dengan referensi bab/halaman PDF, file yang terlibat, instruksi teknis, dan
+   kriteria penyelesaian (Acceptance Criteria / DoD).
+3. AI Agent yang bertugas diharapkan mengeksekusi setiap task secara terurut 
+   berdasarkan dependensi (dimulai dari Kategori 1: Data, Kategori 2: ML, 
+   Kategori 3: Backend API, Kategori 4: Mobile App, hingga Kategori 5: Audit & Laporan).
+
+================================================================================
+DAFTAR MODUL & STRUKTUR TUGAS
+================================================================================
+Kategori 1: Dataset, Metadata & Protokol Integritas Data (TASK-DATA)
+Kategori 2: Arsitektur Model, Training & Evaluasi ML (TASK-ML)
+Kategori 3: Backend Serving, OOD & Integrasi API (TASK-API)
+Kategori 4: Frontend Aplikasi Mobile React Native Expo (TASK-APP)
+Kategori 5: Audit Trail, Benchmarking & Dokumentasi Reproducibility (TASK-DOC)
+
+================================================================================
+MATRIKS CAKUPAN KHUSUS: BAGIAN B. TEMUAN PRIORITAS PADA FILE PDF
+================================================================================
+Seluruh butir temuan prioritas pada tabel Bagian B dokumen PDF (3 Kritis, 
+4 Tinggi, 1 Sedang) telah tercakup 100% ke dalam task teknis berikut:
+
+Tingkat     Temuan & Lokasi pada PDF                  Task Penyelesai Terkait
+--------------------------------------------------------------------------------
+1. KRITIS   BAB III hlm. 29: "50 ekor" tapi           -> [TASK-DATA-01]
+            "178 ikan sehat dan 48 tidak sehat".
+            Perbaikan: Pisahkan jumlah individu ikan,
+            jumlah foto, distribusi per individu/
+            kelas; lampirkan ID ikan anonim.
+
+2. KRITIS   BAB III hlm. 27–28: Setiap ikan difoto    -> [TASK-DATA-02]
+            beberapa kali; BAB IV hlm. 46–47
+            pembagian berbasis citra.
+            Perbaikan: Audit kebocoran data; gunakan
+            group split / StratifiedGroupKFold
+            berdasarkan ID ikan, bukan foto.
+
+3. KRITIS   BAB IV hlm. 46–47 & 60: 180 citra CV,     -> [TASK-DATA-03]
+            226 citra holdout, 50 citra "independen".
+            Perbaikan: Buat diagram alokasi seluruh
+            226 citra dan asal 50 citra uji; pastikan
+            tidak ada tumpang tindih train/val/test.
+
+4. TINGGI   BAB IV hlm. 50: 7 fitur GLCM; hlm. 50–51  -> [TASK-ML-02] & [TASK-ML-04]
+            dan 55–56: 4 fitur.
+            Perbaikan: Samakan implementasi aktual,
+            ukuran input cabang GLCM, scaler, dan
+            dokumentasi.
+
+5. TINGGI   BAB IV hlm. 51 & 59: softmax; hlm. 56–57: -> [TASK-ML-03]
+            sigmoid.
+            Perbaikan: Lampirkan model.summary(),
+            loss, encoding label, output layer, serta
+            kode inferensi aktual.
+
+6. TINGGI   BAB IV tidak menampilkan perbandingan     -> [TASK-ML-01]
+            model tanpa GLCM.
+            Perbaikan: Lakukan ablation: MobileNetV2
+            RGB saja vs GLCM saja vs gabungan,
+            dengan split sama.
+
+7. TINGGI   BAB III hlm. 29–31: Label dari tiga pakar -> [TASK-DATA-04]
+            tanpa hasil reliabilitas.
+            Perbaikan: Lampirkan kriteria, kompetensi
+            penilai, penilaian individual, mekanisme
+            konsensus dan inter-rater agreement (Kappa).
+
+8. SEDANG   BAB IV hlm. 52–58: OOD via top-5 ImageNet -> [TASK-API-01] & [TASK-API-02]
+            dan penjelasan LLM.
+            Perbaikan: Uji terpisah false acceptance/
+            rejection OOD; jangan sebut keluaran LLM
+            sebagai penjelasan kausal tanpa validasi.
+================================================================================
+
+================================================================================
+KATEGORI 1: DATASET, METADATA & PROTOKOL INTEGRITAS DATA (TASK-DATA)
+================================================================================
+
+[TASK-DATA-01]
+Judul         : Audit Manifest Metadata Citra & Ekstraksi EXIF Dataset
+Rujukan PDF   : Prioritas Kritis (BAB III hlm. 29, hlm. 27–28); Telaah BAB III;
+                Pertanyaan Penguji No. 1, No. 14.
+Masalah       : Penguji menyoroti inkonsistensi klaim "50 ekor" dengan 178 foto 
+                sehat dan 48 foto tidak sehat (total 226 foto). Satu individu ikan
+                difoto berkali-kali tanpa pencatatan ID ikan yang jelas, sehingga
+                rentan pseudoreplikasi. Perlu pemisahan individu ikan, jumlah foto,
+                dan distribusi per individu/kelas tanpa membuka identitas pemilik.
+Kondisi Kode  : Folder `backend/dataset/SEHAT` (178 file) dan `backend/dataset/TIDAK_SEHAT`
+                (48 file) berisi nama file kamera bawaan (IMG_xxxx.jpg, IMG_xxxx.HEIC).
+                Belum ada berkas manifest resmi yang memetakan file ke ID individu ikan,
+                metadata EXIF kamera, format, dan hash berkas.
+Tindakan Agent:
+  1. Buat script `backend/audit_dataset.py`.
+  2. Script harus memindai seluruh file citra di `backend/dataset/SEHAT/` dan
+     `backend/dataset/TIDAK_SEHAT/`.
+  3. Ekstrak metadata:
+     - Nama file asli & path
+     - SHA-256 checksum (file_hash) untuk mencegah duplikasi citra
+     - Format berkas (JPG, HEIC, PNG, DNG)
+     - Metadata EXIF (kamera pemotret: Make, Model, Lens, Datetime/Timestamp)
+     - Dimensi asli (lebar x tinggi)
+     - Label kelas (SEHAT / TIDAK_SEHAT)
+  4. Petakan `fish_id` anonim (misal: FISH_H_001 s.d. FISH_H_xxx untuk Sehat,
+     FISH_U_001 s.d. FISH_U_xxx untuk Tidak Sehat) berdasarkan sesi pemotretan / EXIF
+     timestamp clustering dan urutan penamaan berkas.
+  5. Ekspor hasilnya ke `backend/dataset_manifest.csv` dan `backend/dataset_manifest.json`.
+  6. Sajikan ringkasan statistik: total individu ikan, rata-rata foto per individu,
+     dan rentang jumlah foto per ikan.
+File Terkait  :
+  - backend/audit_dataset.py (Baru)
+  - backend/dataset_manifest.csv (Baru)
+  - backend/dataset_manifest.json (Baru)
+Acceptance Criteria:
+  - File manifest CSV/JSON terbentuk lengkap mencakup 226 citra tanpa ada data hilang.
+  - Setiap citra memiliki file_hash SHA-256 dan fish_id anonim yang valid.
+  - Terdapat rekonsiliasi jelas antara jumlah individu ikan dan total 226 foto.
+
+--------------------------------------------------------------------------------
+
+[TASK-DATA-02]
+Judul         : Implementasi StratifiedGroupKFold Berbasis Fish ID (Cegah Data Leakage)
+Rujukan PDF   : Prioritas Kritis (BAB III hlm. 27–28; BAB IV hlm. 46–47); Telaah
+                BAB III & BAB IV butir 2; Pertanyaan Penguji No. 2, No. 10.
+Masalah       : Pembagian fold dan train/test sebelumnya berbasis foto acak (image-level 
+                split). Karena satu ikan memiliki beberapa foto, foto dari ikan yang 
+                sama berpotensi masuk ke data latih dan data uji secara bersamaan
+                (data leakage lintas fold). Penguji mewajibkan Group Split.
+Kondisi Kode  : `backend/train_model.py` saat ini menggunakan `train_test_split(..., stratify=all_labels)`
+                dan `StratifiedKFold` biasa berbasis indeks citra tunggal.
+Tindakan Agent:
+  1. Perbarui logika pembagian data di `backend/train_model.py`.
+  2. Gunakan `sklearn.model_selection.StratifiedGroupKFold`.
+  3. Masukkan `groups = fish_id_array` yang diambil dari `dataset_manifest.json`.
+  4. Pastikan aturan ketat: SELURUH foto dari satu `fish_id` HANYA boleh berada di 
+     satu tempat (seluruhnya di fold Train, ATAU seluruhnya di fold Validation/Test).
+  5. Buat fungsi audit otomatis untuk memvalidasi:
+     assert len(set(train_fish_ids).intersection(set(test_fish_ids))) == 0
+  6. Catat komposisi kelas dan daftar `fish_id` per fold pada output log.
+File Terkait  :
+  - backend/train_model.py (Modifikasi)
+Acceptance Criteria:
+  - Pembagian data menggunakan StratifiedGroupKFold berdasarkan ID ikan.
+  - Pengujian overlap membuktikan 0% kebocoran ID ikan antara subset latih dan uji.
+
+--------------------------------------------------------------------------------
+
+[TASK-DATA-03]
+Judul         : Rekonsiliasi Alokasi Dataset (180 Citra CV vs 226 Citra vs 50 Citra Uji)
+Rujukan PDF   : Prioritas Kritis (BAB IV hlm. 46–47, hlm. 60); Telaah BAB IV butir 1;
+                Pertanyaan Penguji No. 3, No. 4.
+Masalah       : Ditemukan kontradiksi angka pada naskah: 180 citra CV, 226 citra total,
+                dan 50 citra uji independen. Penguji mencatat bahwa 180 + 50 = 230 > 226,
+                sehingga asal-usul 50 citra uji tidak konsisten dan dicurigai tumpang tindih.
+Kondisi Kode  : Dataset di folder hanya berjumlah total 226 citra (178 SEHAT, 48 TIDAK_SEHAT).
+                Skema pembagian di naskah skripsi sebelumnya membingungkan penguji.
+Tindakan Agent:
+  1. Buat script verifikasi alokasi: `backend/verify_dataset_allocation.py`.
+  2. Lakukan audit asal-usul 50 citra uji:
+     - Jika 50 citra uji merupakan subset holdout dari 226 citra: buktikan 50 citra 
+       tersebut dieksklusikan dari 176 citra latih (176 + 50 = 226), atau
+     - Jika 50 citra uji berasal dari pemotretan terpisah di luar 226 citra: buat folder
+       terpisah `backend/dataset/TEST_INDEPENDEN/` dengan manifest tersendiri.
+  3. Hasilkan diagram alokasi data (format teks diagram alir / ASCII art dan Markdown)
+     yang memetakan secara presisi perpindahan data:
+     [Total Koleksi Dataset] -> [Split Group Latih-Validasi] & [Test Set Independen].
+  4. Simpan dokumentasi diagram alokasi ke `backend/audit_reports/diagram_alokasi_dataset.txt`.
+File Terkait  :
+  - backend/verify_dataset_allocation.py (Baru)
+  - backend/audit_reports/diagram_alokasi_dataset.txt (Baru)
+Acceptance Criteria:
+  - Angka citra di setiap cabang split jika dijumlahkan tepat sama dengan total fisik citra.
+  - Tidak ada ambiguitas tumpang tindih antara data cross-validation dan test set.
+
+--------------------------------------------------------------------------------
+
+[TASK-DATA-04]
+Judul         : Perhitungan Reliabilitas Label Pakar (Fleiss' Kappa / Cohen's Kappa)
+Rujukan PDF   : Prioritas Tinggi (BAB III hlm. 29–31); Telaah BAB III butir 3;
+                Pertanyaan Penguji No. 8.
+Masalah       : Penguji meminta bukti reliabilitas penentuan ground-truth label dari
+                tiga pakar sebelum konsensus dicapai (apakah penilaian independen
+                memiliki derajat kesepakatan yang tinggi).
+Kondisi Kode  : Label saat ini hanya berupa folder akhir `SEHAT` dan `TIDAK_SEHAT`.
+                Data penilaian mentah dari masing-masing pakar belum tercatat di repo.
+Tindakan Agent:
+  1. Sediakan template data penilaian 3 pakar di `backend/expert_ratings.json`.
+  2. Buat script `backend/calculate_kappa.py` yang membaca data penilaian 3 pakar
+     untuk seluruh sampel/ikan.
+  3. Hitung persentase kesepakatan (Percentage of Agreement) dan nilai Fleiss' Kappa
+     (karena rater = 3) serta pairwise Cohen's Kappa (Pakar 1 vs 2, 2 vs 3, 1 vs 3).
+  4. Interpretasikan nilai Kappa (misal: >0.81 = Very Good / Hampir Sempurna).
+  5. Ekspor ringkasan hasil ke `backend/audit_reports/inter_rater_reliability.txt`.
+File Terkait  :
+  - backend/expert_ratings.json (Baru)
+  - backend/calculate_kappa.py (Baru)
+  - backend/audit_reports/inter_rater_reliability.txt (Baru)
+Acceptance Criteria:
+  - Script sukses menghitung Fleiss Kappa dan matriks kesepakatan antar pakar.
+  - Laporan menyajikan kriteria penilaian, tabel skor, dan interpretasi statistik reliabilitas.
+
+================================================================================
+KATEGORI 2: ARSITEKTUR MODEL, TRAINING & EVALUASI ML (TASK-ML)
+================================================================================
+
+[TASK-ML-01]
+Judul         : Eksperimen Ablation Study (MobileNetV2 RGB vs GLCM Saja vs Hybrid)
+Rujukan PDF   : Prioritas Tinggi (BAB IV tidak menampilkan perbandingan tanpa GLCM);
+                Telaah BAB I & BAB IV; Pertanyaan Penguji No. 5.
+Masalah       : Penguji mempertanyakan kontribusi nyata GLCM: "Apa bukti GLCM menambah
+                kinerja dibandingkan MobileNetV2 saja?". Belum ada eksperimen pembanding
+                (ablation study) yang membuktikan keunggulan arsitektur multi-input hybrid.
+Kondisi Kode  : `backend/train_model.py` hanya melatih satu jenis model gabungan
+                (MobileNetV2 + GLCM).
+Tindakan Agent:
+  1. Buat script eksperimen terpadu: `backend/ablation_study.py`.
+  2. Implementasikan 3 model yang dilatih dan diuji pada dataset split yang SAMA PERSIS
+     (menggunakan StratifiedGroupKFold atau fixed split yang identik):
+     a. Model 1: MobileNetV2 Saja (Citra RGB 224x224x3 -> GlobalAvgPool -> Dense -> Sigmoid)
+     b. Model 2: GLCM Saja (4 Fitur Tekstur -> Dense 16 -> Dense 16 -> Dense 1 -> Sigmoid)
+     c. Model 3: Hybrid Proposed (MobileNetV2 + 4 Fitur GLCM -> Concat -> Dense 64 -> Sigmoid)
+  3. Catat metrik evaluasi untuk masing-masing model:
+     - Accuracy
+     - Loss
+     - Precision & Recall kelas SEHAT
+     - Precision & Recall kelas TIDAK_SEHAT
+     - F1-Score (Macro & Weighted)
+     - AUC-ROC
+  4. Format hasil komparasi ke dalam tabel Markdown dan teks di:
+     `backend/audit_reports/ablation_study_results.txt`.
+File Terkait  :
+  - backend/ablation_study.py (Baru)
+  - backend/audit_reports/ablation_study_results.txt (Baru)
+Acceptance Criteria:
+  - Eksperimen ablation 3 model berjalan dengan protokol split yang identik.
+  - Laporan ablation menyajikan tabel komparasi performa yang menjawab pertanyaan penguji No. 5.
+
+--------------------------------------------------------------------------------
+
+[TASK-ML-02]
+Judul         : Penyelarasan Fitur GLCM (Standarisasi 4 Fitur & Input Vector)
+Rujukan PDF   : Prioritas Tinggi (BAB IV hlm. 50: 7 fitur vs hlm. 50–51 & 55–56: 4 fitur);
+                Pertanyaan Penguji No. 6, No. 9.
+Masalah       : Terdapat inkonsistensi naskah yang menyebut 7 fitur GLCM di satu bagian
+                dan 4 fitur GLCM di bagian lain. Penguji juga bertanya apakah GLCM dihitung
+                pada seluruh gambar termasuk latar akuarium.
+Kondisi Kode  : Kode backend (`backend/train_model.py` dan `backend/main.py`) secara faktual
+                mengekstrak 4 fitur: contrast, correlation, energy, homogeneity
+                dengan sudut 0 dan jarak 1 pada citra skala abu-abu (grayscale 224x224).
+Tindakan Agent:
+  1. Pastikan seluruh berkas backend (`train_model.py`, `main.py`, dan script evaluasi)
+     konsisten 100% menggunakan 4 fitur GLCM:
+     [contrast, correlation, energy, homogeneity].
+  2. Buat script `backend/export_model_specs.py` yang memvalidasi dimensi input Keras:
+     - `image_input`: shape (None, 224, 224, 3)
+     - `glcm_input`: shape (None, 4)
+  3. Untuk menjawab pertanyaan No. 9: Buat analisis eksperimental singkat atau fungsi
+     ekstraksi GLCM berbasis ROI vs Full Image untuk mendokumentasikan mengapa GLCM
+     dihitung pada seluruh citra atau apakah segmentasi diperlukan.
+  4. Simpan spesifikasi parameter GLCM resmi ke:
+     `backend/audit_reports/glcm_specification.txt`.
+File Terkait  :
+  - backend/train_model.py (Verifikasi)
+  - backend/main.py (Verifikasi)
+  - backend/export_model_specs.py (Baru)
+  - backend/audit_reports/glcm_specification.txt (Baru)
+Acceptance Criteria:
+  - Seluruh kode ML dan serving menggunakan dimensi 4 fitur GLCM secara konsisten.
+  - Terdapat dokumen spesifikasi resmi yang menyatakan 4 fitur GLCM beserta konfigurasi
+    parameternya (angles=[0], distances=[1], levels=256, symmetric=True, normed=True).
+
+--------------------------------------------------------------------------------
+
+[TASK-ML-03]
+Judul         : Penyelarasan Output Layer (Sigmoid vs Softmax) & Export Model Summary
+Rujukan PDF   : Prioritas Tinggi (BAB IV hlm. 51 & 59: softmax vs hlm. 56–57: sigmoid);
+                Pertanyaan Penguji No. 7, No. 14.
+Masalah       : Naskah skripsi memuat pertentangan: di beberapa halaman disebut Softmax,
+                di halaman lain disebut Sigmoid. Penguji meminta bukti model.summary(),
+                loss function, output layer, label encoding, dan kode inferensi aktual.
+Kondisi Kode  : `backend/train_model.py` menggunakan 1 node Dense aktivasi 'sigmoid'
+                dengan BinaryCrossentropy(label_smoothing=0.05). Label encoding:
+                0 = TIDAK_SEHAT, 1 = SEHAT.
+                Namun `backend/main.py` memiliki blok fallback yang mencoba menangani
+                baik sigmoid maupun softmax.
+Tindakan Agent:
+  1. Tegaskan secara definitif bahwa model menggunakan arsitektur biner 1 node SIGMOID.
+  2. Buat script `backend/dump_model_architecture.py` yang:
+     - Memuat model `backend/betta_model.h5`.
+     - Mengekstrak string `model.summary()`.
+     - Menampilkan konfigurasi output layer (Activation: sigmoid, Units: 1).
+     - Menampilkan optimizer (Adam), learning rate, dan loss function (BinaryCrossentropy).
+     - Menampilkan pemetaan label: 0 -> TIDAK_SEHAT, 1 -> SEHAT.
+  3. Simpan output lengkap ke `backend/audit_reports/model_architecture_summary.txt`.
+File Terkait  :
+  - backend/dump_model_architecture.py (Baru)
+  - backend/audit_reports/model_architecture_summary.txt (Baru)
+Acceptance Criteria:
+  - Tercipta berkas `model_architecture_summary.txt` resmi yang mencantumkan dump layer,
+    konfigurasi aktivasi sigmoid, loss function, dan encoding label.
+
+--------------------------------------------------------------------------------
+
+[TASK-ML-04]
+Judul         : Audit Preprocessing & Normalisasi (Cegah Double Scaling & Leakage Scaler)
+Rujukan PDF   : Telaah BAB III butir 4 & butir 5; Pertanyaan Penguji No. 10.
+Masalah       : 
+  1. Penguji menanyakan pipeline StandardScaler (apakah fit hanya pada data train
+     di tiap fold agar tidak terjadi data leakage).
+  2. Penguji mewajibkan audit `preprocess_input` MobileNetV2 agar normalisasi
+     tidak diterapkan dua kali (double normalization) antara saat pelatihan dan serving.
+Kondisi Kode  :
+  - Di `train_model.py`: GLCM dinormalisasi di dalam model menggunakan Keras
+    layer `BatchNormalization(name='glcm_batchnorm')`. Citra input (rentang 0-255)
+    diteruskan ke layer `Lambda(preprocess_input)`.
+  - Di `main.py`: `input_tensor = np.expand_dims(rgb_img.astype(np.float32), axis=0)`
+    langsung di-pass ke `real_model.predict([input_tensor, glcm_tensor])`.
+Tindakan Agent:
+  1. Buat unit test verifikasi `backend/test_preprocessing_integrity.py`.
+  2. Uji apakah rentang input citra ke model inference di FastAPI (0-255 float32)
+     identik dengan generator pelatihan di `train_model.py`.
+  3. Konfirmasi bahwa `preprocess_input` HANYA dieksekusi 1 kali oleh layer Lambda
+     di dalam model, dan TIDAK dipanggil manual sebelum model.predict.
+  4. Jelaskan dalam laporan teknis bahwa cabang GLCM menggunakan layer `BatchNormalization`
+     Keras (bukan scikit-learn StandardScaler eksternal), sehingga moving mean & moving
+     variance dipelajari hanya saat pelatihan tiap batch, menjamin bebas data leakage.
+File Terkait  :
+  - backend/test_preprocessing_integrity.py (Baru)
+  - backend/audit_reports/preprocessing_audit.txt (Baru)
+Acceptance Criteria:
+  - Unit test membuktikan transformasi citra saat inferensi dan pelatihan identik.
+  - Laporan audit mendokumentasikan mekanisme BatchNormalization dan ketiadaan double scaling.
+
+--------------------------------------------------------------------------------
+
+[TASK-ML-05]
+Judul         : Pelaporan Metrik Evaluasi Komprehensif (Fokus Kelas TIDAK_SEHAT)
+Rujukan PDF   : Telaah BAB IV butir 4; Pertanyaan Penguji No. 13.
+Masalah       : Pada sistem diagnostik kesehatan, kegagalan mendeteksi ikan sakit
+                (False Negative) jauh lebih berbahaya daripada False Positive. Penguji
+                mewajibkan pelaporan metrik kelas TIDAK_SEHAT secara lengkap (Recall dan
+                Precision) di samping metrik kelas SEHAT, serta analisis kesalahan.
+Kondisi Kode  : `backend/eval_report.txt` dan `backend/test_full_dataset.py` sudah
+                mencatat recall TIDAK_SEHAT, tetapi belum menyajikan metrik granular
+                per fold dan analisis error breakdown per kondisi pencahayaan / format.
+Tindakan Agent:
+  1. Perbarui script `backend/test_full_dataset.py` dan generator laporan evaluasi.
+  2. Format laporan evaluasi wajib menampilkan Confusion Matrix lengkap:
+     - TP (True Healthy), TN (True Sick), FP (False Healthy), FN (False Sick)
+     - Accuracy
+     - Kelas SEHAT: Precision, Recall, F1-Score
+     - Kelas TIDAK_SEHAT: Precision, Recall, Specificity, F1-Score
+  3. Tambahkan breakdown analisis kesalahan:
+     - Jumlah error pada format JPG vs HEIC vs DNG
+     - Kesalahan pada foto pencahayaan gelap vs terang
+     - Kasus deteksi gejala dini (early stage disease indicators)
+  4. Simpan laporan terstruktur ke `backend/audit_reports/comprehensive_evaluation_report.txt`.
+File Terkait  :
+  - backend/test_full_dataset.py (Modifikasi)
+  - backend/audit_reports/comprehensive_evaluation_report.txt (Baru)
+Acceptance Criteria:
+  - Evaluasi menghasilkan metrik lengkap untuk kedua kelas dengan penekanan pada Recall TIDAK_SEHAT.
+  - Laporan memuat error breakdown per format file dan kondisi citra.
+
+================================================================================
+KATEGORI 3: BACKEND SERVING, OOD & INTEGRASI API (TASK-API)
+================================================================================
+
+[TASK-API-01]
+Judul         : Uji Empiris Modul Out-of-Distribution (OOD Benchmark FAR & FRR)
+Rujukan PDF   : Prioritas Sedang (BAB IV hlm. 52–58); Pertanyaan Penguji No. 12.
+Masalah       : Penguji meminta pengujian terpisah modul OOD untuk mengukur False
+                Acceptance Rate (objek non-cupang lolos dianggap cupang) dan False
+                Rejection Rate (foto cupang asli ditolak dianggap OOD).
+Kondisi Kode  : `backend/main.py` memiliki dua sinyal OOD:
+                1) Cosine similarity terhadap `fish_reference_emb.npy` (threshold: 0.63)
+                2) Verifikasi top-5 kelas ImageNet menggunakan `imagenet_animal.json`.
+                Namun belum ada script benchmarking independen untuk mengukur FAR dan FRR.
+Tindakan Agent:
+  1. Buat script pengujian OOD: `backend/benchmark_ood.py`.
+  2. Siapkan dataset uji OOD:
+     - Data In-Distribution (In-Domain): 50 sampel foto ikan cupang asli dari dataset.
+     - Data Out-of-Distribution: 50 sampel objek luar (kucing, anjing, mobil, bunga,
+       manusia, latar kosong, tekstur acak).
+  3. Jalankan pipeline OOD pada kedua kelompok data dengan variasi ambang threshold
+     (0.50, 0.55, 0.60, 0.63, 0.65, 0.70).
+  4. Hitung:
+     - False Rejection Rate (FRR): Persentase cupang asli yang salah ditolak (< threshold).
+     - False Acceptance Rate (FAR): Persentase objek non-cupang yang salah diterima (>= threshold).
+  5. Sajikan kurva trade-off FAR vs FRR dan justifikasi pemilihan threshold 0.63.
+  6. Simpan hasil ke `backend/audit_reports/ood_benchmark_report.txt`.
+File Terkait  :
+  - backend/benchmark_ood.py (Baru)
+  - backend/audit_reports/ood_benchmark_report.txt (Baru)
+Acceptance Criteria:
+  - Script pengujian OOD berjalan otomatis dan mencatat angka FAR dan FRR secara empiris.
+  - Laporan menyajikan justifikasi kuantitatif atas penentuan nilai ambang `OOD_THRESHOLD`.
+
+--------------------------------------------------------------------------------
+
+[TASK-API-02]
+Judul         : Refactoring Endpoint LLM Explanation (Klarifikasi Non-Kausalitas & Disclaimer)
+Rujukan PDF   : Prioritas Sedang (BAB IV hlm. 52–58); Telaah BAB IV butir 6;
+                Pertanyaan Penguji No. 12.
+Masalah       : Penguji menekankan: "Penjelasan LLM bukan bukti model benar-benar memakai
+                fitur tertentu sebagai sebab keputusan; harus dibedakan antara narasi
+                generatif dan metode XAI teruji. Hindari label 'diagnosis penyakit' jika
+                ground truth hanya kondisi visual biner."
+Kondisi Kode  : Endpoint `/analyze_features` di `backend/main.py` memanggil Gemini API
+                mengirimkan nilai GLCM dan RGB dengan prompt yang meminta penjelasan
+                penyakit jika divonis TIDAK_SEHAT.
+Tindakan Agent:
+  1. Perbarui endpoint `/analyze_features` di `backend/main.py`:
+     - Tambahkan field metadata pada respons JSON:
+       "explanation_type": "generative_advisory",
+       "is_causal_xai": false,
+       "disclaimer": "Penjelasan dihasilkan oleh model bahasa generatif sebagai panduan perawatan berdasarkan observasi visual. Narasi ini bukan atribusi kausal internal dari model neural network dan bukan merupakan diagnosis klinis dokter hewan."
+  2. Perbaiki prompt LLM agar tidak menggunakan kata "diagnosis penyakit pasti", melainkan
+     "interpretasi indikator visual kondisi fisik ikan".
+  3. Pastikan visualisasi GLCM heatmap di endpoint `/predict` diberi label deskriptif
+     "Representasi Pola Ko-okurensi Piksel (Tekstur)", bukan "Peta Keputusan Penyakit".
+File Terkait  :
+  - backend/main.py (Modifikasi)
+Acceptance Criteria:
+  - Payload respons API `/analyze_features` memuat metadata disclaimer dan klarifikasi non-kausalitas.
+  - Prompt generatif LLM tidak mengklaim diagnosis medis pasti.
+
+--------------------------------------------------------------------------------
+
+[TASK-API-03]
+Judul         : Profiling & Benchmarking Latensi Inferensi Pipeline FastAPI
+Rujukan PDF   : Telaah BAB IV butir 5; Pertanyaan Penguji No. 11.
+Masalah       : Penguji meminta bukti empiris pengujian latensi untuk melengkapi diagram
+                deployment arsitektur inferensi berbasis server.
+Kondisi Kode  : `backend/main.py` sudah mencatat `latency_ms` per request, tetapi belum
+                ada script benchmarking komprehensif yang membedah waktu tiap tahap.
+Tindakan Agent:
+  1. Buat script benchmarking latensi: `backend/benchmark_latency.py`.
+  2. Jalankan pengujian berulang (misal n=100 request) mengukur latensi setiap komponen:
+     - Waktu decoding & resize citra (OpenCV)
+     - Waktu ekstraksi fitur GLCM (skimage)
+     - Waktu verifikasi OOD (MobileNetV2 feature extractor)
+     - Waktu inferensi model utama (Multi-input Keras predict)
+     - Waktu rendering visualisasi heatmap & thumbnail
+     - Total latensi server (Server Processing Time)
+  3. Hitung statistik: Min, Max, Rata-rata (Mean), Median, P95, dan P99.
+  4. Ekspor laporan performa ke `backend/audit_reports/latency_benchmark_report.txt`
+     dan format JSON untuk visualisasi grafik.
+File Terkait  :
+  - backend/benchmark_latency.py (Baru)
+  - backend/audit_reports/latency_benchmark_report.txt (Baru)
+Acceptance Criteria:
+  - Script menghasilkan profil latensi per sub-komponen dengan metrik statistik lengkap (P95/P99).
+  - Laporan dapat dijadikan rujukan data empiris untuk BAB IV skripsi.
+
+================================================================================
+KATEGORI 4: FRONTEND APLIKASI MOBILE REACT NATIVE EXPO (TASK-APP)
+================================================================================
+
+[TASK-APP-01]
+Judul         : Koreksi Inkonsistensi Klaim Deployment (Server-Side vs On-Device)
+Rujukan PDF   : Telaah BAB IV butir 5; Pertanyaan Penguji No. 11.
+Masalah       : Ditemukan kontradiksi krusial antara klaim teks dan implementasi sistem:
+                Di `app/src/app/privacy.tsx` tertulis:
+                "Analisis Lokal: Semua foto ikan yang dipindai melalui kamera diproses
+                langsung pada memori ponsel Anda (On-Device Processing)."
+                Padahal secara nyata aplikasi mengunggah citra ke server FastAPI
+                (`PREDICT_URL = http://103.93.135.30/predict`) dan menyimpan riwayat di Firebase.
+                Penguji meminta penegasan apakah inferensi di server atau on-device.
+Kondisi Kode  : Kontradiksi teks terdapat di `app/src/app/privacy.tsx`, `faq.tsx`,
+                dan potensi layar informasi lainnya.
+Tindakan Agent:
+  1. Sunting `app/src/app/privacy.tsx`:
+     Ubah bagian "Analisis Lokal" menjadi:
+     - Judul: "Pemrosesan Aman via Cloud Server"
+     - Deskripsi: "Foto ikan yang dipindai diunggah secara terenkripsi ke server inferensi
+       BettaCare (FastAPI) untuk analisis model hybrid deep learning. Foto tidak
+       disimpan permanen di server setelah proses inferensi selesai."
+  2. Periksa dan selaraskan teks pada `app/src/app/faq.tsx`, `about.tsx`, dan `CLAUDE.md`
+     agar secara transparan dan seragam menyatakan arsitektur inferensi Server-Side.
+File Terkait  :
+  - app/src/app/privacy.tsx (Modifikasi)
+  - app/src/app/faq.tsx (Modifikasi)
+  - app/src/app/about.tsx (Modifikasi)
+Acceptance Criteria:
+  - Tidak ada lagi klaim palsu "On-Device Processing" pada aplikasi mobile.
+  - Seluruh teks antarmuka menyatakan dengan benar bahwa inferensi berjalan via server FastAPI.
+
+--------------------------------------------------------------------------------
+
+[TASK-APP-02]
+Judul         : Penyesuaian Terminologi: "Indikator Visual" vs "Diagnosis Klinis"
+Rujukan PDF   : Telaah BAB I (C.1); Telaah BAB IV butir 6; Pertanyaan Penguji No. 12.
+Masalah       : Penguji menegaskan: "Fokus 'kesehatan' perlu dipersempit menjadi klasifikasi
+                indikator visual sehat/tidak sehat; foto tunggal bukan diagnosis klinis."
+                Penggunaan istilah "Diagnosis Penyakit" tidak tepat untuk sistem klasifikasi
+                biner berbasis foto visual.
+Kondisi Kode  : Beberapa layar dan komponen (`result.tsx`, `diseaseData.ts`, `info.tsx`)
+                masih menggunakan kata "Diagnosis", "Diagnosa", atau "Hasil Diagnosis".
+Tindakan Agent:
+  1. Ganti kata "Diagnosis" / "Diagnosa" menjadi "Indikator Visual" / "Deteksi Kondisi"
+     pada teks UI:
+     - Layar Hasil Analisis (`app/src/app/result.tsx`)
+     - Layar Detail Riwayat (`app/src/app/history-detail.tsx`)
+     - Komponen Insight (`app/src/components/AnalysisInsights.tsx`)
+  2. Tambahkan Banner/Kartu Disclaimer Kesehatan pada layar hasil (`result.tsx`):
+     "PENTING: Hasil analisis didasarkan pada indikator visual foto tunggal dan BUKAN
+     diagnosis klinis dokter hewan. Jika ikan menunjukkan gejala lemas atau sakit berlanjut,
+     segera lakukan karantina dan konsultasikan dengan praktisi akuakultur."
+File Terkait  :
+  - app/src/app/result.tsx (Modifikasi)
+  - app/src/app/history-detail.tsx (Modifikasi)
+  - app/src/components/AnalysisInsights.tsx (Modifikasi)
+Acceptance Criteria:
+  - Terminologi "Diagnosis Klinis" telah digantikan dengan "Indikator Visual Kesehatan".
+  - Layar hasil menampilkan kartu disclaimer medis/klinis yang jelas bagi pengguna.
+
+--------------------------------------------------------------------------------
+
+[TASK-APP-03]
+Judul         : Penegasan UI untuk Fitur GLCM vs Saran AI Generatif
+Rujukan PDF   : Prioritas Sedang (BAB IV hlm. 52–58); Telaah BAB IV butir 6.
+Masalah       : Tampilan antarmuka harus membedakan dengan tegas antara visualisasi
+                fitur tekstur (GLCM) dan teks penjelasan saran dari LLM.
+Kondisi Kode  : `app/src/components/FeatureVisualizations.tsx` dan `AnalysisInsights.tsx`
+                sudah memiliki kartu terpisah, tetapi perlu penegasan label agar
+                pengguna/penguji memahami perbedaannya.
+Tindakan Agent:
+  1. Pada `app/src/components/FeatureVisualizations.tsx`:
+     Beri sub-judul jelas di bawah Heatmap GLCM:
+     "Visualisasi Distribusi Tekstur GLCM (Matriks Ko-okurensi Piksel Input Model)".
+  2. Pada `app/src/components/AnalysisInsights.tsx`:
+     Beri badge/tag pada bagian narasi saran:
+     "Panduan Perawatan (AI Generatif - Pendukung)".
+File Terkait  :
+  - app/src/components/FeatureVisualizations.tsx (Modifikasi)
+  - app/src/components/AnalysisInsights.tsx (Modifikasi)
+Acceptance Criteria:
+  - Antarmuka secara visual membedakan representasi fitur model (GLCM) dengan teks generatif LLM.
+
+================================================================================
+KATEGORI 5: AUDIT TRAIL, BENCHMARKING & DOKUMENTASI REPRODUCIBILITY (TASK-DOC)
+================================================================================
+
+[TASK-DOC-01]
+Judul         : Pembuatan Script Audit Otomatis Satu Pintu (Automated Audit Suite)
+Rujukan PDF   : Pertanyaan Penguji No. 14 ("Apakah source code, model terlatih, log
+                dan daftar berkas tersedia untuk audit?").
+Masalah       : Penguji mempertanyakan ketersediaan berkas, log eksperimen, dan kode
+                yang dapat diuji ulang secara transparan (reproducibility).
+Kondisi Kode  : Script terpisah-pisah dan belum ada pipeline terpadu untuk menjalankan
+                seluruh rangkaian audit secara otomatis.
+Tindakan Agent:
+  1. Buat master script audit: `backend/run_full_audit.py` (atau `run_audit.sh`).
+  2. Master script harus mengeksekusi secara berurutan:
+     a. Verifikasi dependensi & integritas dataset (TASK-DATA-01)
+     b. Pengujian kebocoran data Group Split (TASK-DATA-02)
+     c. Verifikasi alokasi 226 citra (TASK-DATA-03)
+     d. Export summary arsitektur model (TASK-ML-03)
+     e. Unit test preprocessing citra (TASK-ML-04)
+     f. Evaluasi metrik menyeluruh (TASK-ML-05)
+     g. Benchmark OOD & Latensi (TASK-API-01, TASK-API-03)
+  3. Kumpulkan seluruh output laporan audit ke dalam direktori:
+     `backend/audit_reports/`
+  4. Buat file indeks `backend/audit_reports/INDEX_AUDIT.md` yang merangkum
+     seluruh artefak pengujian untuk dilampirkan pada naskah revisi skripsi.
+File Terkait  :
+  - backend/run_full_audit.py (Baru)
+  - backend/audit_reports/INDEX_AUDIT.md (Baru)
+Acceptance Criteria:
+  - Master script `run_full_audit.py` dapat dieksekusi dengan satu perintah terminal
+    dan menghasilkan laporan audit yang lengkap di `backend/audit_reports/`.
+
+--------------------------------------------------------------------------------
+
+[TASK-DOC-02]
+Judul         : Dokumentasi Diagram Deployment & Arsitektur Sistem Lengkap
+Rujukan PDF   : Telaah BAB IV butir 5; Pertanyaan Penguji No. 11.
+Masalah       : Penguji mewajibkan adanya diagram deployment resmi yang menggambarkan
+                interaksi antara aplikasi mobile, server FastAPI, dan database Firebase,
+                disertai rincian protokol komunikasi dan uji latensi.
+Kondisi Kode  : Dokumentasi arsitektur di README.md masih bersifat ringkas dan belum
+                memiliki diagram deployment formal untuk revisi BAB IV.
+Tindakan Agent:
+  1. Buat dokumen arsitektur deployment di `backend/audit_reports/deployment_architecture.md`.
+  2. Sertakan diagram alur dan arsitektur menggunakan Mermaid:
+     - Client Layer: React Native Expo (Android APK / iOS)
+     - API Gateway / Serving Layer: FastAPI di Linux VPS (Port 80/443, Nginx reverse proxy)
+     - Core AI Pipeline: MobileNetV2 Feature Extractor + GLCM Calculator + Keras Hybrid Model
+     - Database & Storage Layer: Firebase Realtime Database & Firebase Auth
+     - External Services: Google Gemini API (untuk `/analyze_features`)
+  3. Lengkapi dengan tabel spesifikasi hardware server, latency budget (dari TASK-API-03),
+     dan alur data (Data Flow) saat pengguna mengambil foto hingga menerima hasil.
+File Terkait  :
+  - backend/audit_reports/deployment_architecture.md (Baru)
+Acceptance Criteria:
+  - Dokumen arsitektur memuat diagram deployment terstandarisasi yang siap disalin
+    ke BAB IV naskah skripsi mahasiswa.
+
+================================================================================
+MATRIKS KORELASI 14 PERTANYAAN PENGUJI DENGAN TASK APLIKASI
+================================================================================
+Berikut adalah matriks cross-reference antara 14 Pertanyaan Penguji pada halaman 
+terakhir PDF dengan Task yang telah dirumuskan untuk AI Agent:
+
+No. Pertanyaan Penguji                            Task Penyelesai Terkait
+--------------------------------------------------------------------------------
+1.  Berapa individu ikan sebenarnya & foto/ikan?  -> [TASK-DATA-01]
+2.  Apakah foto ikan sama pernah lintas split?    -> [TASK-DATA-02]
+3.  Dari mana 50 citra uji berasal & independen?  -> [TASK-DATA-03]
+4.  Mengapa CV 180 tapi total 226 & holdout beda? -> [TASK-DATA-03]
+5.  Apa bukti GLCM menambah kinerja vs CNN saja?  -> [TASK-ML-01]
+6.  Model sebenarnya memakai 4 atau 7 GLCM?       -> [TASK-ML-02]
+7.  Output akhir sigmoid/softmax & loss function? -> [TASK-ML-03]
+8.  Bagaimana 3 pakar melabel & reliabilitasnya?  -> [TASK-DATA-04]
+9.  Apakah GLCM dihitung seluruh gambar/latar?    -> [TASK-ML-02]
+10. Cara cegah scaler & preprocess data leakage?  -> [TASK-ML-04]
+11. Inferensi di server FastAPI atau ponsel?      -> [TASK-APP-01], [TASK-DOC-02]
+12. Cara menilai modul OOD & penjelasan LLM?      -> [TASK-API-01], [TASK-API-02]
+13. Performa deteksi tidak sehat (gejala dini)?   -> [TASK-ML-05]
+14. Ketersediaan source code, model, log audit?   -> [TASK-DOC-01]
+
+================================================================================
+URUTAN EKSEKUSI YANG DIREKOMENDASIKAN (ROADMAP UNTUK AI AGENT)
+================================================================================
+Tahap 1: Integritas Data & Fondasi Dataset
+         -> Jalankan TASK-DATA-01 (Manifest EXIF & Fish ID)
+         -> Jalankan TASK-DATA-02 (Group Split Stratified)
+         -> Jalankan TASK-DATA-03 (Rekonsiliasi Alokasi Citra)
+         -> Jalankan TASK-DATA-04 (Kappa Agreement Pakar)
+
+Tahap 2: Eksperimen & Penyelarasan Model ML
+         -> Jalankan TASK-ML-02 (Standarisasi 4 Fitur GLCM)
+         -> Jalankan TASK-ML-03 (Konfirmasi Sigmoid & Loss)
+         -> Jalankan TASK-ML-04 (Audit Scaling & Preprocess)
+         -> Jalankan TASK-ML-01 (Ablation Study CNN vs GLCM vs Hybrid)
+         -> Jalankan TASK-ML-05 (Laporan Evaluasi Metrik Komprehensif)
+
+Tahap 3: Backend Serving, OOD & Latensi
+         -> Jalankan TASK-API-01 (OOD Benchmark FAR/FRR)
+         -> Jalankan TASK-API-02 (LLM Prompt & Non-Causal Disclaimer)
+         -> Jalankan TASK-API-03 (Benchmarking Latensi Inferensi)
+
+Tahap 4: Penyesuaian Frontend Mobile App
+         -> Jalankan TASK-APP-01 (Koreksi Klaim On-Device di Privacy & FAQ)
+         -> Jalankan TASK-APP-02 (Update Terminologi & Disclaimer Medis)
+         -> Jalankan TASK-APP-03 (Penegasan UI GLCM vs LLM)
+
+Tahap 5: Otomasi Audit & Pelaporan Skripsi
+         -> Jalankan TASK-DOC-01 (Suite Master Script Audit Satu Pintu)
+         -> Jalankan TASK-DOC-02 (Diagram Deployment & Dokumentasi Revisi)
+================================================================================
+AKHIR DOKUMEN MAPPING REVISI APLIKASI
+================================================================================

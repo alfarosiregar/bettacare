@@ -119,10 +119,7 @@ export default function CameraScreen() {
     if (cameraRef.current) {
       setIsProcessing(true);
       try {
-        // base64: true → data gambar dikirim dari memori ke layar Result,
-        // bypass bug Android/Expo Go "Location ... isn't readable" saat
-        // uploadAsync mencoba membaca file cache kamera secara native.
-        // quality 0.8 menjaga payload base64 (+33% overhead) tetap wajar.
+        // Ambil foto dengan base64
         const CAPTURE_QUALITY = 0.8;
         const photo = await cameraRef.current.takePictureAsync({
           base64: true,

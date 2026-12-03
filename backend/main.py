@@ -45,23 +45,32 @@ MAX_UPLOAD_MB = float(os.environ.get("MAX_UPLOAD_MB", "10"))
 MAX_UPLOAD_BYTES = int(MAX_UPLOAD_MB * 1024 * 1024)
 ALLOWED_EXTENSIONS = (".jpg", ".jpeg", ".png", ".webp", ".heic", ".heif", ".dng")
 OOD_THRESHOLD = float(os.environ.get("OOD_THRESHOLD", "0.63"))
-# Ambang keputusan kelas (probabilitas SEHAT dari model sigmoid, 0-1).
-# 0.80: kalibrasi pada 226 foto dataset (Okt 2026) — recall TIDAK_SEHAT
-# 100% (0/48 foto sakit lolos; ambang lama 0.5 hanya 70.8%). Biayanya
-# 13.5% ikan sehat ikut terklasifikasi sakit (24/178) — dapat diterima
-# untuk aplikasi kesehatan, di mana ikan sakit yang lolos (false negative)
-# lebih berbahaya daripada ikan sehat yang ikut "tersangka".
-#   HEALTH_THRESHOLD=0.88  (prioritas tinggi deteksi jamur & penyakit: recall sakit 100%)
-#   HEALTH_THRESHOLD=0.80  (kalibrasi dataset 226 foto Okt 2026)
-#   HEALTH_THRESHOLD=0.50  (perilaku lama sigmoid standar)
-HEALTH_THRESHOLD = float(os.environ.get("HEALTH_THRESHOLD", "0.88"))
-# HATI-HATI: center-crop inference TERBUKTI MEMBURUK di eksperimen
-# (recall TIDAK SEHAT 95.8% -> 70.8%) karena penyakit dominan adalah busuk
-# sirip, dan sirip berada di tepi gambar — justru terpotong oleh crop.
-# Solusi yang benar: retraining dengan augmentasi random-scale di train_model.py
-# (sudah ditambahkan). Fitur ini disediakan hanya untuk eksperimen.
+DECISION_THRESHOLD_PATH = os.path.join(os.path.dirname(__file__), "decision_threshold.json")
+
+
+def _load_health_threshold() -> float:
+    """Ambil ambang SEHAT: env override, lalu hasil kalibrasi, lalu default aman."""
+    env_value = os.environ.get("HEALTH_THRESHOLD")
+    if env_value:
+        return float(env_value)
+    try:
+        with open(DECISION_THRESHOLD_PATH, "r", encoding="utf-8") as handle:
+            return float(json.load(handle)["health_threshold"])
+    except (OSError, ValueError, KeyError):
+        return 0.50
+
+
+HEALTH_THRESHOLD = _load_health_threshold()
 CENTER_CROP_FRACTION = float(os.environ.get("INFERENCE_CENTER_CROP", "1.0"))
 GROQ_MODEL = os.environ.get("GROQ_MODEL", "qwen/qwen3.8-27b")
+
+# Metadata disclaimer untuk respon AI generatif
+LLM_EXPLANATION_TYPE = "generative_advisory"
+LLM_DISCLAIMER = (
+    "Penjelasan dihasilkan oleh model bahasa generatif sebagai panduan perawatan "
+    "berdasarkan observasi visual. Narasi ini bukan atribusi kausal internal dari "
+    "model neural network dan bukan merupakan diagnosis klinis dokter hewan."
+)
 
 try:
     import tensorflow as tf
@@ -70,8 +79,7 @@ try:
 
     MODEL_PATH = os.path.join(os.path.dirname(__file__), "betta_model.h5")
     if os.path.exists(MODEL_PATH):
-        # Lambda layer 'preprocess_input' tertanam di arsitektur model;
-        # sediakan fungsi tersebut via custom_objects agar load berhasil.
+        # Memuat model dengan custom layer preprocess_input
         real_model = tf.keras.models.load_model(
             MODEL_PATH,
             custom_objects={"preprocess_input": preprocess_input},
@@ -83,13 +91,13 @@ try:
         real_model = None
         logger.warning("Model file not found.")
 
-    # Load MobileNetV2 sebagai feature extractor untuk OOD detection
+    # Inisialisasi MobileNetV2 untuk ekstraksi fitur OOD
     logger.info("Loading MobileNetV2 for object verification...")
     verifier_model = MobileNetV2(weights='imagenet')
     _feat_model = tf.keras.Model(inputs=verifier_model.input, outputs=verifier_model.layers[-2].output)
     logger.info("MobileNetV2 loaded successfully.")
 
-    # Reference embedding ikan (rata-rata embedding seluruh dataset) untuk OOD detection
+    # Reference embedding dataset ikan untuk OOD
     REF_EMB_PATH = os.path.join(os.path.dirname(__file__), "fish_reference_emb.npy")
     if os.path.exists(REF_EMB_PATH):
         fish_reference_emb = np.load(REF_EMB_PATH)
@@ -99,10 +107,7 @@ try:
         fish_reference_emb = None
         logger.warning("Fish reference embedding not found; OOD check akan pass-through.")
 
-    # Peta kelas ImageNet → apakah kelas termasuk HEWAN. Dipakai sebagai
-    # sinyal ke-2 OOD: foto ikan asli kadang jauh dari centroid dataset
-    # (framing/latar/pencahayaan), tapi MobileNetV2 tetap mengenali ada
-    # hewan di frame — tidak boleh ditolak sebagai "BUKAN IKAN CUPANG".
+    # Peta kelas ImageNet untuk verifikasi hewan (sinyal OOD ke-2)
     ANIMAL_MAP_PATH = os.path.join(os.path.dirname(__file__), "imagenet_animal.json")
     if os.path.exists(ANIMAL_MAP_PATH):
         with open(ANIMAL_MAP_PATH) as _f:
@@ -114,10 +119,8 @@ try:
         _imagenet_labels = None
         _imagenet_is_animal = None
         logger.warning("imagenet_animal.json tidak ada; OOD hanya memakai sinyal similarity.")
-    # Kalibrasi pada dataset: ikan min sim=0.684, junk sintetis max sim=0.418
-    # (bisa di-override via env OOD_THRESHOLD)
 
-    # Keras .predict() tidak thread-safe; kunci agar inferensi bersamaan aman
+    # Lock inferensi thread-safe
     _inference_lock = threading.Lock()
 
 except ImportError:
@@ -202,11 +205,7 @@ def get_client_ip(request: Request) -> str:
 
 
 def _sniff_image_ext(contents: bytes, filename: str) -> str | None:
-    """Deteksi format gambar dari magic bytes.
-
-    Ekstensi & Content-Type dari client bisa hilang atau salah (tergantung
-    OS/plugin yang mengirim), sedangkan isi file tidak bisa bohong.
-    """
+    """Deteksi format gambar dari magic bytes."""
     if contents[:3] == b"\xff\xd8\xff":
         return ".jpg"  # JPEG
     if contents[:8] == b"\x89PNG\r\n\x1a\n":
@@ -237,21 +236,14 @@ def _read_upload(file: UploadFile) -> tuple[bytes, str]:
     if not contents:
         raise HTTPException(status_code=400, detail="File kosong.")
 
-    # PENTING: sebagian client mobile (mis. FileSystem.uploadAsync di Android)
-    # mengambil nama file multipart dari basename URI cache yang bisa TANPA
-    # ekstensi, dan content-type bisa terlewat. Karena itu format divalidasi
-    # dari isi file (magic bytes), bukan sekadar nama/ekstensi yang terkirim.
+    # Validasi format via magic bytes
     sniffed = _sniff_image_ext(contents, filename)
     if sniffed is not None:
         if not filename.endswith(ALLOWED_EXTENSIONS):
-            # Perbaiki nama agar pipeline decode (cv2/rawpy/pillow_heif)
-            # tahu formatnya; isi file tidak diubah sama sekali.
             filename = "upload" + sniffed
         return contents, filename
 
-    # Isi file tidak dikenali sebagai format yang didukung. Bila client
-    # mengaku mengirim gambar (ekstensi & content-type valid), biarkan
-    # melewati — decode akan gagal dengan pesan "gambar rusak" (400).
+    # Fallback validasi ekstensi dan content-type
     ext_ok = filename.endswith(ALLOWED_EXTENSIONS)
     ct_ok = content_type.startswith("image/") or content_type == "application/octet-stream"
     if ext_ok and ct_ok:
@@ -269,92 +261,79 @@ def _read_upload(file: UploadFile) -> tuple[bytes, str]:
 
 
 class PredictBase64Request(BaseModel):
-    """Body untuk /predict_base64 (transport JSON — bypass masalah native
-    uploadAsync di Expo Go/Android yang gagal membaca file cache kamera)."""
+    """Request body untuk /predict_base64."""
     image: str
     mime_type: str | None = None
     filename: str | None = None
 
 
-def _run_prediction_pipeline(contents: bytes, filename: str) -> dict:
-    """Pipeline prediksi lengkap: decode → OOD → klasifikasi → fitur.
+def _compute_ood_info(rgb_img: np.ndarray) -> tuple[dict | None, bool]:
+    """Hitung sinyal OOD (similarity & animal check) untuk citra RGB 224x224."""
+    if _feat_model is None or fish_reference_emb is None:
+        return None, False
+    try:
+        x = preprocess_input(np.expand_dims(rgb_img.astype(np.float32), axis=0))
+        with _inference_lock:
+            emb = _feat_model.predict(x, verbose=0)[0]
+            probs = verifier_model.predict(x, verbose=0)[0]
+        sim = float(
+            np.dot(emb, fish_reference_emb)
+            / (np.linalg.norm(emb) * np.linalg.norm(fish_reference_emb) + 1e-9)
+        )
 
-    Dipakai bersama oleh /predict (multipart) dan /predict_base64 (JSON)
-    agar kedua transport selalu menghasilkan hasil identik.
-    """
-    _t_start = time.monotonic()  # untuk meta.latency_ms
+        top_animal = False
+        if _imagenet_is_animal is not None and verifier_model is not None:
+            top_idx = np.argsort(probs)[::-1][:10]
+            top_animal = bool(_imagenet_is_animal[top_idx].any())
+
+        # Keputusan OOD HANYA memakai cosine similarity terhadap embedding
+        # referensi ikan. Sinyal "hewan terdeteksi" sebelumnya dipakai sebagai
+        # automatic pass, sehingga kucing/anjing/manusia lolos sebagai cupang
+        # (FAR 40%). Sinyal itu kini hanya diagnostik: hewan non-cupang tetap
+        # ditolak bila kemiripannya di bawah ambang.
+        passed = bool(sim >= OOD_THRESHOLD)
+        logger.info(
+            "OOD similarity: %.3f (threshold %s); animal_detected=%s; passed=%s",
+            sim, OOD_THRESHOLD, top_animal, passed,
+        )
+        ood_info = {
+            "similarity": round(sim, 3),
+            "threshold": OOD_THRESHOLD,
+            "animal_detected": top_animal,
+            "decision_basis": "cosine_similarity",
+            "passed": passed,
+        }
+        return ood_info, not passed
+    except Exception as e:
+        logger.warning("Object verification failed: %s", e)
+        return None, False
+
+
+def _run_prediction_pipeline(contents: bytes, filename: str) -> dict:
+    """Pipeline prediksi lengkap: decode, OOD, klasifikasi, dan ekstraksi fitur."""
+    _t_start = time.monotonic()
     img = _load_image(contents, filename)
 
-    # 2. Preprocessing
-    # Kurangi latar akuarium di sekeliling ikan (lihat CENTER_CROP_FRACTION)
+    # Preprocessing citra (center-crop, resize 224x224, grayscale, RGB)
     img = _center_crop(img, CENTER_CROP_FRACTION)
-
-    # Resize to standardized dimension (224x224)
     resized_img = cv2.resize(img, (224, 224))
-
-    # Convert to Grayscale for GLCM
     gray_img = cv2.cvtColor(resized_img, cv2.COLOR_BGR2GRAY)
-
-    # Convert to RGB (OpenCV uses BGR by default)
     rgb_img = cv2.cvtColor(resized_img, cv2.COLOR_BGR2RGB)
 
-    # === Verifikasi Objek: OOD dua sinyal ===
-    # Sinyal 1 — Embedding similarity: kemiripan kosinus embedding MobileNetV2
-    #   (avg-pool 1280-d) gambar vs rata-rata embedding dataset ikan.
-    #   Kalibrasi dataset: foto ikan min=0.694, junk sintetis max=0.418.
-    # Sinyal 2 — Animal detection: top-k kelas ImageNet penuh; bila ADA hewan
-    #   dikenali, gambar TIDAK ditolak walau similarity rendah (foto ikan asli
-    #   bisa jauh dari centroid dataset karena framing/latar/pencahayaan).
-    # Keputusan: tolak hanya bila sim < threshold DAN tidak ada hewan →
-    # menyisakan keyboard/laptop/cangkir di terdeteksi, tanpa false-reject
-    # foto ikan asli.
-    ood_info: dict | None = None  # skor verifikasi objek — selalu dilampirkan
-    if _feat_model is not None and fish_reference_emb is not None:
-        try:
-            x = preprocess_input(np.expand_dims(rgb_img.astype(np.float32), axis=0))
-            with _inference_lock:
-                emb = _feat_model.predict(x, verbose=0)[0]
-                probs = verifier_model.predict(x, verbose=0)[0]
-            sim = float(
-                np.dot(emb, fish_reference_emb)
-                / (np.linalg.norm(emb) * np.linalg.norm(fish_reference_emb) + 1e-9)
-            )
-
-            # Top-10 kelas ImageNet: cukup satu kelas hewan → ada hewan di frame
-            top_animal = False
-            if _imagenet_is_animal is not None and verifier_model is not None:
-                top_idx = np.argsort(probs)[::-1][:10]
-                top_animal = bool(_imagenet_is_animal[top_idx].any())
-
-            logger.info(
-                "OOD similarity: %.3f (threshold %s); animal_detected=%s",
-                sim, OOD_THRESHOLD, top_animal,
-            )
-            # Selalu sertakan skor verifikasi objek agar tampil di layar hasil
-            # (transparansi proses — kebutuhan skripsi), bukan hanya saat reject.
-            ood_info = {
-                "similarity": round(sim, 3),
-                "threshold": OOD_THRESHOLD,
-                "animal_detected": top_animal,
-                "passed": bool(sim >= OOD_THRESHOLD or top_animal),
-            }
-            if sim < OOD_THRESHOLD and not top_animal:
-                # Objek bukan ikan/hewan (misal: keyboard, laptop, cangkir)
-                return {
-                    "status": "success",
-                    "result": "BUKAN IKAN CUPANG",
-                    "confidence": 0,
-                    "extracted_features": None,
-                    "ood": ood_info,
-                }
-        except Exception as e:
-            logger.warning(f"Object verification failed: {e}")
-    # ==========================================
+    # Verifikasi objek via modul OOD
+    ood_info, ood_rejected = _compute_ood_info(rgb_img)
+    if ood_rejected:
+        return {
+            "status": "success",
+            "result": "BUKAN IKAN CUPANG",
+            "confidence": 0,
+            "extracted_features": None,
+            "ood": ood_info,
+        }
 
     result = _classify(resized_img, rgb_img, gray_img)
     if ood_info is not None:
         result["ood"] = ood_info
-    # Latensi total pipeline (decode + OOD + inferensi + render visualisasi)
     meta = result.get("meta")
     if isinstance(meta, dict):
         meta["latency_ms"] = int((time.monotonic() - _t_start) * 1000)
@@ -404,20 +383,7 @@ def _render_feature_visualizations(
     glcm: np.ndarray,
     thumb_size: int = 160,
 ) -> dict:
-    """Render visualisasi proses ekstraksi fitur sebagai data URI JPEG.
-
-    Nilai balik (semua data URI, siap ditampilkan langsung oleh <Image> di
-    aplikasi dan aman disimpan di RTDB sebagai string):
-      - grayscale            : citra abu-abu (input perhitungan GLCM)
-      - channel_r/g/b        : dekomposisi kanal R, G, B + rata-rata kanal
-      - glcm_heatmap         : matriks co-occurrence 256x256 (skala log karena
-                               nilai sangat tersebar — 99% sel ~0, puncak di
-                               diagonal), dikuantisasi ke uint8 utk disimpan
-      - histogram_rgb        : distribusi intensitas per kanal warna
-
-    Dipanggil dari threadpool (pemanggil _classify sinkron) sehingga biaya
-    encoding JPEG tidak memblokir event loop.
-    """
+    """Render visualisasi fitur (grayscale, channel RGB, GLCM heatmap, histogram) sebagai data URI JPEG."""
     def _to_data_uri(img_u8: np.ndarray, quality: int = 70) -> str:
         ok, buf = cv2.imencode(".jpg", img_u8, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
         if not ok:
@@ -427,21 +393,17 @@ def _render_feature_visualizations(
     def _thumb(img_gray: np.ndarray) -> np.ndarray:
         return cv2.resize(img_gray, (thumb_size, thumb_size), interpolation=cv2.INTER_AREA)
 
-    # 1) Grayscale (input GLCM) — ukuran penuh 224px untuk kejelasan teks/tekstur
+    # 1) Grayscale (input GLCM)
     grayscale_uri = _to_data_uri(gray_img, quality=75)
 
-    # 2) Dekomposisi kanal RGB — tiap kanal dirender grayscale; nilai rata-rata
-    #    kanal sudah dikirim terpisah di rgb_averages (label angka dibuat di app).
+    # 2) Dekomposisi kanal RGB
     rgb_small = cv2.resize(rgb_img, (thumb_size, thumb_size), interpolation=cv2.INTER_AREA)
     channels = cv2.split(rgb_small)  # (R, G, B)
     channel_uris = []
     for ch in channels:
         channel_uris.append(_to_data_uri(ch))
 
-    # 3) Heatmap GLCM 256x256 — normalisasi log agar struktur off-diagonal
-    #    terlihat; kuantisasi ke uint8 untuk encoding JPEG.
-    # graycomatrix mengembalikan shape (256, 256, 1, 1) — ambil slice [0, 0]
-    # agar menjadi 2D (applyColorMap & normalisasi butuh matriks 2D).
+    # 3) Heatmap GLCM 256x256
     g = np.asarray(glcm, dtype=np.float64)[:, :, 0, 0]
     g_sum = float(g.sum())
     if g_sum <= 0:
@@ -453,13 +415,11 @@ def _render_feature_visualizations(
     if g_max <= 0:
         g_max = 1.0
     glcm_u8 = (g_log / g_max * 255).astype(np.uint8)
-    # Perbesar biar detail matriks terlihat; colormap JET supaya kontras jelas.
     glcm_color = cv2.applyColorMap(glcm_u8, cv2.COLORMAP_JET)  # BGR
     glcm_color = cv2.resize(glcm_color, (thumb_size, thumb_size), interpolation=cv2.INTER_NEAREST)
     glcm_uri = _to_data_uri(glcm_color)
 
-    # 4) Histogram RGB — digambar manual ke kanvas (tanpa dependensi matplotlib):
-    #    sumbu X = intensitas 0..255, sumbu Y = frekuensi ternormalisasi.
+    # 4) Histogram RGB
     HIST_W, HIST_H = thumb_size * 2, thumb_size  # landscape 320x160
     PAD = 4
     canvas = np.full((HIST_H, HIST_W, 3), 255, dtype=np.uint8)  # latar putih (BGR putih)
@@ -481,8 +441,6 @@ def _render_feature_visualizations(
             px1 = min(HIST_W - PAD, px0 + bar_w)
             y0 = HIST_H - PAD - bar_h
             y1 = HIST_H - PAD
-            # Overwrite langsung per kanal (bukan alpha-blend) agar tiap kanal
-            # tetap terbaca; overlap antar kanal jarang signifikan.
             canvas[y0:y1, px0:px1] = np.array(color, dtype=np.uint8)
     hist_uri = _to_data_uri(canvas, quality=80)
 
@@ -497,59 +455,41 @@ def _render_feature_visualizations(
 
 
 def _classify(resized_img: np.ndarray, rgb_img: np.ndarray, gray_img: np.ndarray) -> dict:
-    """Ekstraksi fitur + inferensi model (dipanggil dari threadpool)."""
-    # Extract RGB averages
+    """Ekstraksi fitur dan inferensi model."""
     r_avg = np.mean(rgb_img[:, :, 0])
     g_avg = np.mean(rgb_img[:, :, 1])
     b_avg = np.mean(rgb_img[:, :, 2])
 
-    # Extract REAL GLCM features using skimage
-    # distance = 1, angle = 0 (horizontal)
+    # Ekstraksi fitur GLCM (skimage: distance=1, angle=0)
     glcm = graycomatrix(gray_img, distances=[1], angles=[0], levels=256, symmetric=True, normed=True)
-
     glcm_contrast = float(graycoprops(glcm, 'contrast')[0, 0])
     glcm_correlation = float(graycoprops(glcm, 'correlation')[0, 0])
     glcm_energy = float(graycoprops(glcm, 'energy')[0, 0])
     glcm_homogeneity = float(graycoprops(glcm, 'homogeneity')[0, 0])
 
     if real_model is None:
-        # Model tidak tersedia: jangan pernah mengembalikan prediksi acak (mock)
-        # karena menyesatkan pengguna. Return 503 agar aplikasi menampilkan error.
         raise HTTPException(status_code=503, detail="Model klasifikasi tidak tersedia di server.")
 
-    # Pass float32 RGB image (0-255 range); preprocess_input layer inside the model will handle scaling
+    # Input tensor untuk model multimodal: RGB (0-255) dan GLCM (1, 4)
     input_tensor = np.expand_dims(rgb_img.astype(np.float32), axis=0)
-
-    # Prepare GLCM tensor (1, 4)
     glcm_tensor = np.array(
         [[glcm_contrast, glcm_correlation, glcm_energy, glcm_homogeneity]], dtype=np.float32
     )
 
-    # Multi-input prediction (dilindungi lock: Keras predict tidak thread-safe)
     with _inference_lock:
         predictions = real_model.predict([input_tensor, glcm_tensor])
     pred = predictions[0]
 
-    # Binary classification handling (Supports both 1-node Sigmoid and 2-node Softmax models)
-    if not hasattr(pred, "__len__") or len(pred) == 1:
-        prob_healthy_raw = float(pred[0] if hasattr(pred, "__len__") else pred)
-    else:
-        # Softmax → probabilitas keduanya tersedia langsung
-        prob_healthy_raw = float(pred[1])
+    prob_healthy_raw = float(pred[0] if hasattr(pred, "__len__") else pred)
 
-    # Threshold-calibrated probability (Piecewise Threshold Calibration):
-    # Memetakan probabilitas raw seputar HEALTH_THRESHOLD (0.80) secara proporsional.
-    # Memastikan bahwa kelas yang divonis selalu memiliki probabilitas dan confidence
-    # mayoritas (>= 50%), sekaligus mempertahankan sensitivitas tinggi deteksi ikan sakit.
+    # Kalibrasi probabilitas piecewise berdasarkan HEALTH_THRESHOLD
     if prob_healthy_raw >= HEALTH_THRESHOLD:
-        # Di atas ambang: Vonis SEHAT (dikalibrasikan ke rentang 50% - 100%)
         norm_healthy = 0.5 + 0.5 * ((prob_healthy_raw - HEALTH_THRESHOLD) / max(1e-7, 1.0 - HEALTH_THRESHOLD))
         result_class = "SEHAT"
         result_confidence = round(min(100.0, max(50.0, norm_healthy * 100)), 2)
         prob_healthy_display = result_confidence
         prob_sick_display = round(100.0 - result_confidence, 2)
     else:
-        # Di bawah ambang: Vonis TIDAK SEHAT (dikalibrasikan ke rentang 50% - 100%)
         norm_sick = 0.5 + 0.5 * ((HEALTH_THRESHOLD - prob_healthy_raw) / max(1e-7, HEALTH_THRESHOLD))
         result_class = "TIDAK SEHAT"
         result_confidence = round(min(100.0, max(50.0, norm_sick * 100)), 2)
@@ -561,8 +501,7 @@ def _classify(resized_img: np.ndarray, rgb_img: np.ndarray, gray_img: np.ndarray
         prob_healthy_raw, HEALTH_THRESHOLD, result_class, result_confidence
     )
 
-    # Visualisasi proses ekstraksi (untuk layar Detail Analisis aplikasi —
-    # kebutuhan skripsi). Kegagalan render TIDAK boleh menggagalkan prediksi.
+    # Render visualisasi fitur pendukung
     visualizations: dict | None = None
     try:
         visualizations = _render_feature_visualizations(rgb_img, gray_img, glcm)
@@ -573,14 +512,10 @@ def _classify(resized_img: np.ndarray, rgb_img: np.ndarray, gray_img: np.ndarray
         "status": "success",
         "result": result_class,
         "confidence": result_confidence,
-        # Probabilitas terkalibrasi per kelas — konsisten dengan vonis akhir
         "probabilities": {
             "SEHAT": prob_healthy_display,
             "TIDAK SEHAT": prob_sick_display,
         },
-        # Metadata scan — traceability untuk dokumentasi skripsi.
-        # latency_ms diisi pemanggil (_run_prediction_pipeline) agar mencakup
-        # seluruh pipeline, bukan hanya inferensi.
         "meta": {
             "analyzed_at": datetime.now(timezone.utc).isoformat(),
             "model": "MobileNetV2 + GLCM (multi-input, 224×224)",
@@ -597,19 +532,19 @@ def _classify(resized_img: np.ndarray, rgb_img: np.ndarray, gray_img: np.ndarray
                 "energy": glcm_energy,
                 "homogeneity": glcm_homogeneity,
             },
-            # Data URI JPEG — sengaja di dalam extracted_features agar otomatis
-            # ikut tersimpan ke riwayat (satu jalur penyimpanan, tidak perlu
-            # perubahan di addHistory).
             "visualizations": visualizations,
+            "visualization_labels": {
+                "grayscale": "Citra grayscale 224×224 (input GLCM)",
+                "glcm_heatmap": "Representasi Pola Ko-okurensi Piksel (Tekstur)",
+                "histogram_rgb": "Histogram distribusi intensitas RGB",
+            },
         },
     }
 
 
 @app.post("/predict")
 def predict_health(request: Request, file: UploadFile = File(...)):
-    # Endpoint sengaja dibuat sinkron (`def`, bukan `async def`) agar FastAPI
-    # menjalankan seluruh proses berat (decode + inferensi) di threadpool dan
-    # event loop tetap responsif terhadap request lain.
+    """Endpoint inferensi via file upload multipart/form-data."""
     client_ip = get_client_ip(request)
     if not PREDICT_LIMITER.check(client_ip):
         raise HTTPException(status_code=429, detail="Terlalu banyak permintaan. Coba lagi sebentar.")
@@ -620,23 +555,12 @@ def predict_health(request: Request, file: UploadFile = File(...)):
 
 @app.post("/predict_base64")
 def predict_health_base64(request: Request, data: PredictBase64Request):
-    """Alternatif transport JSON untuk /predict.
-
-    Dibuat karena `FileSystem.uploadAsync` di Expo Go/Android (SDK 57)
-    gagal membaca file cache kamera (`java.io.IOException: Location ...
-    isn't readable`) — error native yang terjadi SEBELUM request HTTP
-    dikirim. Dengan base64 JSON, JS cukup mengirim string sehingga tidak
-    ada pembacaan file native yang bisa gagal.
-
-    Catatan: base64 menambah ukuran ±33% di atas biner; gunakan kualitas
-    foto wajar (0.5-0.8) agar payload tetap di bawah MAX_UPLOAD_MB.
-    """
+    """Endpoint inferensi via payload JSON base64."""
     client_ip = get_client_ip(request)
     if not PREDICT_LIMITER.check(client_ip):
         raise HTTPException(status_code=429, detail="Terlalu banyak permintaan. Coba lagi sebentar.")
 
     raw_b64 = data.image.strip()
-    # Terima format data URI "data:image/jpeg;base64,...." maupun base64 murni
     if raw_b64.startswith("data:") and "," in raw_b64:
         header, raw_b64 = raw_b64.split(",", 1)
         if not data.mime_type and ";" in header:
@@ -652,9 +576,6 @@ def predict_health_base64(request: Request, data: PredictBase64Request):
     if len(contents) > MAX_UPLOAD_BYTES:
         raise HTTPException(status_code=413, detail=f"Ukuran file melebihi {MAX_UPLOAD_MB:g} MB.")
 
-    # Tentukan nama file efektif: prioritas dari client, lalu magic bytes,
-    # terakhir fallback dari mime_type. (Sniffing magic bytes lebih dapat
-    # dipercaya daripada ekstensi yang dikirim client.)
     filename = (data.filename or "").lower()
     if not filename.endswith(ALLOWED_EXTENSIONS):
         filename = "upload" + (
@@ -699,7 +620,12 @@ def analyze_features(request: Request, data: FeatureAnalysisRequest):
         )
 
     try:
-        prompt = f"Sebagai ahli ikan cupang, berikan kesimpulan singkat dan mudah dipahami (maksimal 3 kalimat) mengenai kesehatan ikan berdasarkan hasil klasifikasi dan fitur berikut:\nKlasifikasi: {data.classification}\n"
+        prompt = (
+            "Sebagai asisten edukasi akuakultur, berikan interpretasi indikator visual "
+            "kondisi fisik ikan cupang (maksimal 3 kalimat) berdasarkan hasil klasifikasi "
+            "dan fitur berikut. Jangan menyebut hasil ini sebagai diagnosis klinis pasti.\n"
+            f"Klasifikasi: {data.classification}\n"
+        )
 
         features = data.features
         if "rgb_averages" in features:
@@ -712,13 +638,18 @@ def analyze_features(request: Request, data: FeatureAnalysisRequest):
             prompt += "Jelaskan secara ringkas bagaimana keteraturan tekstur dan kecerahan warna ini mendukung kondisi ikan cupang yang prima dan sehat."
         else:
             prompt += (
-                "Karena hasil klasifikasi adalah TIDAK SEHAT, jelaskan anomali tekstur GLCM/warna tersebut dan sebutkan potensi indikasi "
-                "1 atau 2 penyakit yang paling relevan dari 4 penyakit utama cupang: "
-                "Busuk Sirip (Fin Rot), Jamur (Fungus), Dropsy (Sisik Nanas), atau White Spot (Bintik Putih). "
-                "Sertakan rekomendasi penanganan singkat yang tepat."
+                "Karena hasil klasifikasi adalah TIDAK SEHAT, jelaskan anomali tekstur GLCM/warna "
+                "sebagai indikator visual, lalu sebutkan 1–2 indikator visual yang perlu diperiksa "
+                "dari kategori umum berikut: tanda busuk sirip, bercak seperti kapas (jamur), "
+                "perut membengkak/sisik berdiri (dropsy), atau bintik putih (white spot). "
+                "Gunakan bahasa 'perlu diperiksa', bukan 'pasti menderita'. "
+                "Sertakan saran perawatan awal yang konservatif dan anjuran konsultasi pakar."
             )
 
-        prompt += " Gunakan format penekanan tebal (contoh: **Busuk Sirip**) pada nama penyakit atau poin krusial agar informatif."
+        prompt += (
+            " Gunakan format penekanan tebal (contoh: **Busuk Sirip**) pada istilah kunci. "
+            "Akhiri dengan pengingat singkat bahwa ini bukan diagnosis klinis."
+        )
 
         url = "https://api.groq.com/openai/v1/chat/completions"
         headers = {
@@ -737,7 +668,12 @@ def analyze_features(request: Request, data: FeatureAnalysisRequest):
         with urllib.request.urlopen(req, timeout=30) as response:
             res_data = json.loads(response.read().decode('utf-8'))
             analysis_text = (res_data['choices'][0]['message']['content'] or "").strip()
-            return {"analysis": analysis_text}
+            return {
+                "analysis": analysis_text,
+                "explanation_type": LLM_EXPLANATION_TYPE,
+                "is_causal_xai": False,
+                "disclaimer": LLM_DISCLAIMER,
+            }
     except urllib.error.HTTPError as e:
         error_body = e.read().decode()
         logger.error(f"Groq API HTTP Error: {e.code} - {error_body}")

@@ -1,0 +1,30 @@
+BENCHMARK LATENSI PIPELINE INFERENSI
+==============================================================================
+Jumlah request       : 100
+Hardware/dev         : Linux-7.0.0-44-generic-x86_64-with-glibc2.39 | x86_64 | CPU=4
+Python              : 3.12.3
+Catatan: angka ini diukur di mesin pengembangan (CPU), BUKAN VPS produksi.
+Untuk angka produksi, jalankan script yang sama di server target.
+
+STATISTIK PER TAHAP (milidetik):
+| Tahap | Min | Mean | Median | P95 | P99 | Max |
+|---|---|---|---|---|---|---|
+| Decode & baca file | 33.2 | 118.9 | 100.3 | 287.0 | 365.4 | 403.3 |
+| Resize + RGB/grayscale | 0.4 | 0.6 | 0.6 | 0.9 | 1.6 | 1.9 |
+| GLCM (matriks + 4 fitur) | 2.3 | 3.4 | 3.1 | 5.8 | 6.6 | 7.1 |
+| OOD (2x MobileNetV2) | 181.0 | 295.9 | 245.8 | 446.0 | 682.1 | 2859.3 |
+| Inferensi model hybrid | 90.9 | 157.0 | 125.5 | 221.7 | 356.2 | 2100.2 |
+| Render visualisasi | 4.8 | 7.6 | 7.1 | 11.0 | 19.3 | 34.8 |
+| TOTAL end-to-end | 328.8 | 583.4 | 508.3 | 843.6 | 1126.3 | 5317.2 |
+
+Latency budget ringkas: median=508 ms, P95=844 ms, P99=1126 ms.
+
+CATATAN INTERPRETASI:
+- OOD memakai DUA forward pass MobileNetV2 (embedding + probabilitas),
+  sehingga menjadi kandidat optimasi terbesar.
+- Render visualisasi membuat 6 data URI JPEG; ini bagian dari respons
+  /predict dan menambah latensi serta ukuran payload.
+- Angka ini bukan SLA; untuk deployment gunakan Nginx + worker/thread
+  yang memadai dan ukur ulang di VPS.
+
+REPRODUKSI: python benchmark_latency.py --n 100

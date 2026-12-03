@@ -1,0 +1,30 @@
+KONTRAK SERVING BETTACARE
+==============================================================================
+Status: PASS
+Ambang terkalibrasi : 0.8900
+Ambang serving      : 0.8900
+
+PEMERIKSAAN:
+  [PASS] tidak ada override HEALTH_THRESHOLD di environment
+  [PASS] ambang serving == decision_threshold.json
+  [PASS] ambang dipilih pada validation (bukan test)
+  [PASS] model klasifikasi termuat
+  [PASS] output layer ada
+  [PASS] output Dense(1) sigmoid (bukan softmax)
+  [PASS] input GLCM 4 fitur
+  [PASS] label 0=TIDAK_SEHAT, 1=SEHAT terdokumentasi
+  [PASS] OOD hanya cosine similarity
+  [PASS] OOD melaporkan similarity & threshold
+  [PASS] disclaimer LLM
+  [PASS] prompt LLM tidak mengklaim diagnosis pasti
+  [PASS] label heatmap GLCM deskriptif (bukan peta penyakit)
+  [PASS] tanpa klaim on-device
+  [PASS] privacy & FAQ menyatakan inferensi server-side
+  [PASS] layar hasil & riwayat memuat disclaimer bukan diagnosis klinis
+  [PASS] UI memisahkan GLCM (fitur model) dan narasi AI generatif
+
+CATATAN:
+- Kontrak ini mengikat kode serving (main.py) dengan laporan audit,
+  benchmark, dan teks aplikasi. Jalankan setiap kali model/ambang/UI berubah.
+- Laporan PASS bukan bukti kualitas model; ia hanya mencegah inkonsistensi
+  klaim antara implementasi dan dokumen.

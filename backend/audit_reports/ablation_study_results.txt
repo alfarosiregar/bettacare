@@ -1,0 +1,60 @@
+ABLATION STUDY — KONTRIBUSI GLCM TERHADAP MOBILENETV2
+==============================================================================
+Pertanyaan penguji No. 5: apakah GLCM benar-benar menambah kinerja?
+
+PROTOKOL:
+- Backbone MobileNetV2 dibekukan (frozen feature extractor) untuk mengisolasi
+  kontribusi fitur; head dilatih ulang pada split yang identik.
+- Embedding RGB distandardisasi dengan StandardScaler yang di-fit HANYA pada
+  data latih setiap fold (tidak ada leakage).
+- Threshold dipilih di validation internal dengan Youden's J (aturan sama
+  dengan calibrate_threshold.py), lalu diterapkan ke test fold.
+- Primary result: 5-fold StratifiedGroupKFold (grup fish_id), mean ± std.
+- Secondary result: holdout group-aware 50 citra.
+
+HASIL UTAMA — 5-FOLD STRATIFIEDGROUPKFOLD (mean ± std antar fold):
+| Model | Recall TIDAK | Recall SEHAT | F1 Macro | AUC-ROC | Accuracy | Threshold |
+|---|---|---|---|---|---|---|
+| MobileNetV2 RGB saja | 54.4 ± 14.2% | 56.3 ± 22.7% | 50.9 ± 16.1% | 0.578 ± 0.233 | 55.7 ± 18.8% | 0.75 |
+| GLCM saja (4 fitur) | 64.0 ± 34.4% | 35.8 ± 36.1% | 33.5 ± 15.2% | 0.484 ± 0.301 | 42.0 ± 22.6% | 0.66 |
+| Hybrid (RGB + GLCM) | 55.6 ± 35.8% | 49.3 ± 33.7% | 40.8 ± 16.8% | 0.522 ± 0.166 | 50.3 ± 22.3% | 0.71 |
+
+HASIL PEMBANDING — HOLDOUT GROUP-AWARE 50 CITRA:
+Split: {'train': 139, 'val': 37, 'test': 50} | overlap fish_id = 0
+| Model | Threshold | Accuracy | Recall TIDAK | Recall SEHAT | F1 Macro | AUC-ROC |
+|---|---|---|---|---|---|---|
+| MobileNetV2 RGB saja | 0.93 | 58.00% | 54.55% | 58.97% | 52.51% | 0.5245 |
+| GLCM saja (4 fitur) | 0.95 | 22.00% | 100.00% | 0.00% | 18.03% | 0.2797 |
+| Hybrid (RGB + GLCM) | 0.73 | 50.00% | 81.82% | 41.03% | 49.00% | 0.6480 |
+
+PER-FOLD AUC-ROC:
+  MobileNetV2 RGB saja: [0.806, 0.463, 0.880, 0.251, 0.488]
+  GLCM saja (4 fitur): [0.547, 0.000, 0.306, 0.749, 0.821]
+  Hybrid (RGB + GLCM): [0.517, 0.475, 0.597, 0.257, 0.765]
+
+PER-FOLD RECALL TIDAK_SEHAT:
+  MobileNetV2 RGB saja: [70.0%, 66.7%, 50.0%, 30.0%, 55.6%]
+  GLCM saja (4 fitur): [60.0%, 100.0%, 80.0%, 80.0%, 0.0%]
+  Hybrid (RGB + GLCM): [0.0%, 100.0%, 70.0%, 30.0%, 77.8%]
+
+SELISIH BERPASANGAN PER FOLD vs RGB-ONLY (bukan beda rata-rata):
+  GLCM saja (4 fitur) - RGB: ΔAUC=-0.093 ± 0.430 (menang 2/5 fold), ΔRecall TIDAK=+9.6 poin, ΔF1 Macro=-17.5 poin
+  Hybrid (RGB + GLCM) - RGB: ΔAUC=-0.055 ± 0.212 (menang 3/5 fold), ΔRecall TIDAK=+1.1 poin, ΔF1 Macro=-10.1 poin
+
+INTERPRETASI:
+- Fokus utama: Recall TIDAK_SEHAT dan AUC-ROC (threshold-independent).
+- Bukti kontribusi GLCM dianggap kuat hanya bila selisih BERPASANGAN
+  konsisten searah (mis. Hybrid menang AUC di mayoritas fold dengan CI
+  yang tidak melewati nol).
+- Jika tidak, laporkan apa adanya. Hasil negatif tetap sah dan lebih jujur
+  daripada mengklaim GLCM menambah kinerja tanpa bukti.
+
+KETERBATASAN:
+- Backbone frozen & tanpa fine-tuning; model final di train_model.py memakai
+  fine-tuning sebagian layer, sehingga angka absolut dapat berbeda.
+- Dataset kecil (226 citra, 48 grup proxy), variansi antar fold tinggi.
+- fish_id adalah proxy sesi EXIF, bukan identitas biologis terverifikasi.
+- Ablation ini mengisolasi kontribusi fitur, bukan mereplikasi persis model final.
+
+REPRODUKSI:
+  python ablation_study.py --epochs 150 --folds 5

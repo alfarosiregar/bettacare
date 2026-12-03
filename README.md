@@ -65,6 +65,14 @@ Backend produksi telah berjalan di server VPS (`http://103.93.135.30`). Aplikasi
 
 ---
 
+## 📚 Audit & Deployment
+
+- `INDEX_AUDIT.md` — ringkasan seluruh audit, status PASS/WARN, dan batas klaim.
+- `docs/DEPLOYMENT.md` — diagram deployment, latency budget terukur, dan checklist produksi.
+- Jalankan ulang semua audit: `cd backend && ../.venv/bin/python run_all_audits.py --full`.
+
+---
+
 ## 🛠️ Perintah Tambahan
 
 - `npm run doctor` : Menjalankan validasi kesehatan dependensi Expo (`expo-doctor`).

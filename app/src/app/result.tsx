@@ -36,15 +36,13 @@ import Animated, {
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
 
-/* Base URL API: EXPO_PUBLIC_API_URL boleh berupa base (http://host:8000)
- * atau endpoint lengkap (.../predict). Kita normalkan ke base. */
+/* Base URL API */
 const RAW_API_URL = process.env.EXPO_PUBLIC_API_URL || '';
 const API_BASE = (() => {
   if (RAW_API_URL) {
     const trimmed = RAW_API_URL.replace(/\/+$/, '');
     return trimmed.endsWith('/predict') ? trimmed.slice(0, -'/predict'.length) : trimmed;
   }
-  // Fallback default ke server VPS yang selalu aktif
   return 'http://103.93.135.30';
 })();
 const PREDICT_URL = `${API_BASE}/predict`;
@@ -118,7 +116,7 @@ const FadeIn = ({
 const LOADING_MESSAGES = [
   { title: "Menganalisis Ikan Cupang...", subtitle: "Mengekstraksi fitur warna RGB..." },
   { title: "Memindai Pola Tekstur...", subtitle: "Menghitung matriks GLCM..." },
-  { title: "Mengidentifikasi Kondisi...", subtitle: "Mencocokkan dengan dataset penyakit..." },
+  { title: "Mengidentifikasi Kondisi...", subtitle: "Mencocokkan dengan dataset indikator visual..." },
   { title: "Menyusun Analisis AI...", subtitle: "Meminta saran perawatan dari pakar..." }
 ];
 
@@ -140,8 +138,7 @@ function getMimeType(uri: string): { name: string; type: string } {
   return { name: filename, type: map[ext] || 'image/jpeg' };
 }
 
-/** Encoder base64 dari Uint8Array (btoa tidak tersedia di runtime RN;
- * FileReader+blob memicu jalur Blob RN yang lambat + peringatan expo-blob). */
+/** Encode Uint8Array ke base64 */
 function uint8ToBase64(bytes: Uint8Array): string {
   const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
   let out = '';
@@ -163,14 +160,7 @@ function uint8ToBase64(bytes: Uint8Array): string {
   return out;
 }
 
-/** Baca file lokal (file://) via JS fetch → base64 murni.
- * Dipakai karena pembacaan NATIVE pada uploadAsync gagal membaca file
- * kamera di Android/Expo Go ("Location ... isn't readable"), sedangkan
- * pembacaan lewat JS fetch terbukti bekerja untuk file yang sama
- * (dipakai persistImage dan <Image>).
- * CATATAN: sengaja memakai arrayBuffer() BUKAN blob()/FileReader — jalur
- * Blob RN menyalin data ke native blob store lalu baca balik base64
- * (lambat + warning "Add the expo-blob package"). */
+/** Membaca file lokal ke base64 */
 async function readLocalImageAsBase64(uri: string): Promise<string> {
   const response = await fetch(uri);
   if (!response.ok) throw new Error(`Gagal membaca file (HTTP ${response.status})`);
@@ -187,21 +177,13 @@ export default function ResultScreen() {
   const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [loadingIndex, setLoadingIndex] = useState(0);
-  /* URI gambar yang DITAMPILKAN di layar hasil. File cache kamera sering
-   * tidak bisa dimuat loader gambar native di Android/Expo Go ("Loading
-   * bitmap failed") meski JS bisa membacanya — makanya analisis berhasil
-   * tapi foto tidak tampil. Diisi dengan salinan file cache buatan
-   * expo-file-system (terbaca normal oleh modul native) dari base64 yang
-   * sama dengan yang dikirim ke backend. */
   const [displayUri, setDisplayUri] = useState<string | null>(null);
-  /* Zoom visualisasi ekstraksi fitur (ImageViewing). */
   const [zoomUri, setZoomUri] = useState<string | null>(null);
 
   const { colorScheme, colors } = useTheme();
   const { addHistory } = useDatabase();
 
-  /* Guard: proses upload hanya dijalankan sekali per uri
-   * (React StrictMode / re-render bisa memicu useEffect dua kali). */
+  // Guard agar proses upload hanya dijalankan sekali per URI
   const startedForUri = useRef<string | null>(null);
 
   useEffect(() => {
@@ -250,13 +232,7 @@ export default function ResultScreen() {
     }
   };
 
-  /**
-   * Optimasi gambar sebelum dikirim ke backend AI:
-   * Mengompres & mengubah ukuran gambar ke resolusi ideal (lebar 1024px, JPEG q0.8).
-   * Menurunkan payload dari ~10 MB menjadi ~120-180 KB (pengurangan 98%).
-   * Mencegah "Network Error" pada Axios akibat buffer memori bridge React Native,
-   * dan mencegah "Request timeout (ECONNABORTED)" pada koneksi internet seluler.
-   */
+  /** Optimasi gambar sebelum dikirim ke backend */
   const optimizeImageForAnalysis = async (
     rawUri: string,
     initialB64?: string
@@ -264,8 +240,7 @@ export default function ResultScreen() {
     let sourceUri = rawUri;
     let tempSourceCreated = false;
 
-    // Jika ada initialB64 dari capture kamera, tulis ke file cache buatan sendiri
-    // agar expo-image-manipulator dijamin 100% bisa membacanya di semua tipe Android
+    // Tulis cache sementara jika initialB64 tersedia
     if (initialB64) {
       try {
         const tmpPath = `${FileSystem.cacheDirectory}opt_src_${Date.now()}.jpg`;
@@ -281,9 +256,7 @@ export default function ResultScreen() {
     }
 
     try {
-      // Resize gambar ke 640px dan kualitas JPEG 0.72 (~75-95 KB)
-      // Rentang emas (Sweet Spot): menjaga retensi hifa jamur/tekstur GLCM secara maksimal
-      // sekaligus menjamin waktu pengiriman data secepat kilat (< 0.3s)
+      // Resize dan kompresi JPEG 640px q0.72
       const manipulated = await manipulateAsync(
         sourceUri,
         [{ resize: { width: 640 } }],
@@ -304,7 +277,6 @@ export default function ResultScreen() {
       }
     }
 
-    // Fallback jika kompresi gagal
     let fallbackB64 = initialB64;
     if (!fallbackB64 && rawUri.startsWith('file://')) {
       try {
@@ -318,26 +290,12 @@ export default function ResultScreen() {
     };
   };
 
-  /** Buat thumbnail base64 untuk riwayat (pengganti Firebase Storage).
-   * LATAR: bucket Storage project belum diaktifkan (uploadBytes → storage/unknown,
-   * bucket 404), sehingga riwayat memakai URI lokal yang mati saat cache bersih.
-   * Solusi: gambar di-resize ke thumbnail lalu disimpan sebagai data URI
-   * base64 di Realtime Database — ikut aturan users/$uid yang sudah ada.
-   * Return data URI, atau uri lokal bila manipulasi gagal (riwayat tetap tersimpan). */
+  /** Membuat thumbnail base64 untuk penyimpanan riwayat */
   const persistImage = async (localUri: string, sourceB64?: string): Promise<string> => {
-    // Thumbnail 640px sisi terpanjang, JPEG q0.8 → ±60–120 KB base64 per scan.
-    // Sebelumnya 320px/q0.7: tampil tajam di daftar, tapi BLUR saat dibuka
-    // lagi di layar detail / di-zoom (di-stretch sampai lebar layar penuh).
-    // 640px masih aman untuk RTDB (per-scan jauh di bawah batas tulis).
     const THUMB_SIZE = 640;
     const THUMB_QUALITY = 0.8;
     try {
       let sourceUri = localUri;
-      // File kamera hasil takePictureAsync TIDAK bisa dibaca modul native lain
-      // di Android/Expo Go (renderAsync → "Loading bitmap failed"), meski JS
-      // bisa membacanya. Solusi: tulis ulang base64 (yang sudah ada di memori
-      // dari jalur prediksi) ke file cache buatan sendiri — file buatan
-      // expo-file-system terbaca normal oleh modul native.
       if (sourceB64) {
         const tmpPath = `${FileSystem.cacheDirectory}thumb_src_${Date.now()}.jpg`;
         await FileSystem.writeAsStringAsync(tmpPath, sourceB64, {
@@ -346,9 +304,6 @@ export default function ResultScreen() {
         sourceUri = tmpPath;
       }
       try {
-        // Resize berdasarkan LEBAR saja — rasio aspek foto kamera (4:3/16:9)
-        // terjaga. Resize width+height sekaligus memaksa persegi dan
-        // mendistorsi foto non-persegi.
         const manipulated = await manipulateAsync(
           sourceUri,
           [{ resize: { width: THUMB_SIZE } }],
@@ -357,7 +312,6 @@ export default function ResultScreen() {
         if (!manipulated.base64) throw new Error('Thumbnail base64 tidak tersedia');
         return `data:image/jpeg;base64,${manipulated.base64}`;
       } finally {
-        // Bersihkan file sumber sementara (hanya yang kita buat sendiri).
         if (sourceUri !== localUri) {
           FileSystem.deleteAsync(sourceUri, { idempotent: true }).catch(() => {});
         }
@@ -365,10 +319,6 @@ export default function ResultScreen() {
     } catch (e) {
       console.warn("Gagal membuat thumbnail riwayat, memakai URI lokal:", e);
     }
-    // JANGAN fallback ke file:// lokal: URI cache kamera mati saat cache app
-    // dibersihkan / app di-reinstall, sehingga riwayat lama tampil tanpa gambar.
-    // Lebih aman tanpa gambar (resolver akan memakai placeholder) daripada
-    // menyimpan path yang pasti mati.
     return '';
   };
 
@@ -401,11 +351,7 @@ export default function ResultScreen() {
       console.log('[DEBUG] imageUri:', imageUri);
       console.log('[DEBUG] file — name:', name, 'type:', type);
 
-      // ── Optimasi Gambar Sebelum Prediksi ──────────────────────────────
-      // Masalah: Foto kamera modern (12-48MP) berukuran 5-10MB (base64 ~10MB).
-      // Mengirim payload JSON sebesar itu memicu "Network Error" pada Axios bridge
-      // di React Native, dan multipart upload timeout di koneksi seluler.
-      // Solusi: Resize ke lebar 1024px, JPEG q0.8 → payload turun drastis menjadi ~150KB.
+      // Optimasi gambar sebelum dikirim ke backend
       const capture = getLastCapture();
       let initialB64: string | undefined =
         capture?.base64 && capture?.uri === imageUri ? capture.base64 : undefined;
@@ -752,12 +698,26 @@ export default function ResultScreen() {
           )}
         </FadeIn>
 
+        {/* Disclaimer wajib: hasil model bukan diagnosis klinis */}
+        <View style={[styles.disclaimerCard, { backgroundColor: colors.warningMuted, borderColor: colors.warning }]}>
+          <View style={styles.disclaimerHeader}>
+            <MaterialCommunityIcons name="alert-circle-outline" size={20} color={colors.warning} />
+            <Text style={[styles.disclaimerTitle, { color: colors.warning }]}>PENTING — BUKAN DIAGNOSIS KLINIS</Text>
+          </View>
+          <Text style={[styles.disclaimerText, { color: colors.textMuted }]}>
+            Hasil ini merupakan deteksi indikator visual berbasis AI, bukan diagnosis medis. Selalu konsultasikan kondisi ikan dengan dokter hewan atau ahli akuakultur untuk keputusan penanganan.
+          </Text>
+        </View>
+
         {/* Kesimpulan AI — ringkasan bahasa manusia tepat setelah vonis */}
         {features && (
           <FadeIn delay={250} style={[styles.aiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.aiHeader}>
               <MaterialCommunityIcons name="robot-outline" size={24} color={colors.primary} />
               <Text style={[styles.aiTitle, { color: colors.text }]}>Kesimpulan</Text>
+              <View style={[styles.aiBadge, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
+                <Text style={[styles.aiBadgeText, { color: colors.primary }]}>AI Generatif — Pendukung</Text>
+              </View>
             </View>
 
             {aiLoading ? (
@@ -770,9 +730,7 @@ export default function ResultScreen() {
           </FadeIn>
         )}
 
-        {/* Wawasan analisis: probabilitas per kelas, rekomendasi tindakan,
-         * fitur & interpretasi (kartu gabungan). Detail teknis (OOD +
-         * metadata) dirender terpisah sebagai lampiran di bawah. */}
+        {/* Wawasan analisis */}
         <FadeIn delay={300}>
           <AnalysisInsights
             result={result?.result || ''}
@@ -789,7 +747,7 @@ export default function ResultScreen() {
           />
         </FadeIn>
 
-        {/* Visualisasi proses ekstraksi (RGB + GLCM) — bukti visual utk skripsi */}
+        {/* Visualisasi ekstraksi fitur (RGB dan GLCM) */}
         {features?.visualizations && (
           <FadeIn delay={350} style={{ marginBottom: 8 }}>
             <View style={[styles.vizCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -995,6 +953,41 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
     marginLeft: 8,
+  },
+  aiBadge: {
+    marginLeft: 'auto',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  aiBadgeText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 9,
+  },
+  disclaimerCard: {
+    width: '100%',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    marginTop: 16,
+    marginBottom: 8,
+  },
+  disclaimerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  disclaimerTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 11,
+    letterSpacing: 0.4,
+    marginLeft: 6,
+    flex: 1,
+  },
+  disclaimerText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    lineHeight: 18,
   },
   aiLoadingContainer: {
     paddingVertical: 12,

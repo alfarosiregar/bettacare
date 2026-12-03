@@ -1,19 +1,15 @@
 import React from 'react';
-import { Text, View, StyleSheet, TextStyle, ViewStyle } from 'react-native';
+import { Text, View, StyleSheet, TextStyle, ViewStyle, StyleProp } from 'react-native';
 
 interface MarkdownTextProps {
   content: string;
-  style?: TextStyle;
+  style?: StyleProp<TextStyle>;
   boldStyle?: TextStyle;
   italicStyle?: TextStyle;
-  containerStyle?: ViewStyle;
+  containerStyle?: StyleProp<ViewStyle>;
 }
 
-/**
- * Komponen MarkdownText untuk merender teks hasil analisis AI dengan format
- * markdown dasar secara native (teks tebal **, teks miring *, daftar butir/poin).
- * Menjamin tidak ada simbol ** atau * yang tampil mentah di layar pengguna.
- */
+/** Komponen untuk merender teks markdown dasar secara native */
 export default function MarkdownText({
   content,
   style,

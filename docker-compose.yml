@@ -7,9 +7,10 @@ services:
     env_file:
       - ./backend/.env
     environment:
-      # Override di sini jika perlu (nilai dari backend/.env tetap terbaca)
+      # Catatan: HEALTH_THRESHOLD sengaja TIDAK di-set di sini. Nilai ambang
+      # dibaca dari backend/decision_threshold.json hasil calibrate_threshold.py
+      # agar serving selalu sama dengan angka yang dilaporkan pada audit.
       LOG_LEVEL: INFO
-      HEALTH_THRESHOLD: "0.88"
     volumes:
       # Model & embedding dikeluarkan dari image agar bisa di-update tanpa rebuild
       - ./backend/betta_model.h5:/app/betta_model.h5:ro
@@ -19,6 +20,7 @@ services:
       - ./backend/imagenet_animal.json:/app/imagenet_animal.json:ro
       - ./backend/main.py:/app/main.py:ro
       - ./backend/.env:/app/.env:ro
+      - ./backend/decision_threshold.json:/app/decision_threshold.json:ro
     restart: always
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=5)"]

@@ -8,7 +8,7 @@ import {
   Image,
   Dimensions,
 } from 'react-native';
-import { Swipeable } from 'react-native-gesture-handler';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -155,7 +155,7 @@ export default function DashboardScreen() {
     setFishes(prev => prev.filter(f => f.id !== id));
   };
 
-  const aquariumScrollRef = React.useRef<ScrollView>(null);
+  const aquariumScrollRef = React.useRef<React.ComponentRef<typeof ScrollView>>(null);
   const [currentAqIndex, setCurrentAqIndex] = useState(0);
 
   useEffect(() => {
@@ -242,7 +242,7 @@ export default function DashboardScreen() {
                 <MaterialCommunityIcons name="qrcode-scan" size={36} color="#FFF" />
               </View>
               <View style={styles.scanTextContainer}>
-                <Text style={styles.scanTitle}>Diagnosis Sekarang</Text>
+                <Text style={styles.scanTitle}>Pindai Sekarang</Text>
                 <Text style={styles.scanDesc}>Pindai ikan cupang Anda untuk mendeteksi penyakit dengan AI.</Text>
               </View>
               <MaterialCommunityIcons name="chevron-right" size={24} color="#FFF" />
@@ -480,7 +480,7 @@ export default function DashboardScreen() {
           const isHealthy = item.result === 'SEHAT';
           return (
             <FadeInView delay={550 + (index * 100)} key={item.id}>
-              <Swipeable renderRightActions={() => renderRightActions(item.id)}>
+              <ReanimatedSwipeable renderRightActions={() => renderRightActions(item.id)}>
                 <Pressable 
                   style={[styles.historyCard, { backgroundColor: colors.card, borderColor: colors.border }]}
                   onPress={() => handleHistoryClick(item)}
@@ -497,7 +497,7 @@ export default function DashboardScreen() {
                     <Text style={[isHealthy ? styles.statusText : styles.statusTextErr, { color: isHealthy ? colors.primary : colors.danger }]}>{item.result}</Text>
                   </View>
                 </Pressable>
-              </Swipeable>
+              </ReanimatedSwipeable>
             </FadeInView>
           );
         })}

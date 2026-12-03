@@ -3,22 +3,7 @@ import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { FeatureAnalysis, OodInfo, ScanMeta, ClassProbabilities } from '../types/domain';
 
-/**
- * Kartu wawasan analisis — dipakai bersama oleh layar Hasil Analisis
- * (result.tsx) dan Detail Analisis riwayat (history-detail.tsx).
- *
- * Susunan modul (piramida terbalik: vonis → ringkasan → bukti → lampiran):
- *   1. OodWarningCard      — peringatan "Foto Kurang Lazim" (dirender
- *                            terpisah oleh layar, tepat setelah foto utama)
- *   2. AnalysisInsights    — Probabilitas per Kelas → Rekomendasi Tindakan
- *                            → Fitur & Interpretasi (kartu gabungan: nilai
- *                            mentah + narasi dalam satu kartu)
- *   3. TechnicalDetailsCard — Verifikasi Objek (OOD) + Info Analisis
- *                            digabung sebagai lampiran teknis
- *
- * Interpretasi fitur memakai ambang heuristik untuk memberi konteks naratif
- * atas angka GLCM (bukan diagnosis) — cocok untuk demonstrasi pemahaman fitur.
- */
+/** Komponen kartu wawasan analisis klasifikasi dan fitur */
 
 interface InsightTone {
   cardBg: string;
@@ -29,10 +14,7 @@ interface InsightTone {
   danger: string;
 }
 
-/** Di bawah ambang ini kemiripan citra dengan dataset latih dianggap
- * meragukan — hasil analisis berpotensi tidak dapat diandalkan
- * (domain shift: gaya foto berbeda jauh dari kondisi pelatihan).
- * Angka HARUS sama dengan OOD_THRESHOLD di backend main.py. */
+/** Ambang batas peringatan OOD */
 const OOD_WARN_THRESHOLD = 0.63;
 
 const StatBar = ({
@@ -57,24 +39,15 @@ const StatBar = ({
   </View>
 );
 
-/**
- * Kalibrasi ambang dari STATISTIK DATASET NYATA (sampel n=15/kelas,
- * dihitung dengan pipeline ekstraksi yang sama: resize 224 → grayscale
- * → GLCM distance=1, angle=0).
- *
- * Temuan penting: rata-rata kontras ikan SEHAT justru LEBIH TINGGI
- * (89.3 vs 64.9) — berlawanan dengan asumsi umum — dan rentang antar
- * kelas saling tumpang tindih. Artinya GLCM saja TIDAK diskriminatif;
- * teks interpretasi tidak boleh mengklaim penyakit dari satu nilai.
- */
+// Titik tengah dataset untuk perbandingan fitur GLCM
 const DATASET_MID = {
-  contrast: 77.1, // titik tengah rata-rata SEHAT (89.3) vs TIDAK SEHAT (64.9)
-  correlation: 0.979, // 0.974 vs 0.983
-  energy: 0.036, // 0.038 vs 0.034
-  homogeneity: 0.373, // 0.383 vs 0.363
+  contrast: 77.1,
+  correlation: 0.979,
+  energy: 0.036,
+  homogeneity: 0.373,
 };
 
-/** Satu baris insight: nilai fitur (mentah) + narasi interpretasinya. */
+/** Satu baris insight: nilai fitur dan teks narasi */
 interface FeatureInsight {
   label: string;
   value: string;
@@ -82,18 +55,7 @@ interface FeatureInsight {
   text: string | null;
 }
 
-/**
- * Interpretasi fitur ADAPTIF terhadap vonis model.
- *
- * Prinsip: nilai individual HANYA dibandingkan dengan statistik dataset
- * (di atas/di bawah rata-rata), TANPA klaim penyakit dari satu angka —
- * karena rentang kelas tumpang tindih dan keputusan akhir dibuat model
- * dari gabungan fitur CNN (citra utuh) + GLCM. Bingkai narasi mengikuti
- * vonis agar selalu konsisten dengan kartu Probabilitas.
- *
- * Nilai mentah ditampilkan pada barisnya sendiri (presisi 2–3 desimal),
- * sehingga narasi tidak perlu mengulang angka.
- */
+// Interpretasi naratif fitur GLCM berdasarkan hasil klasifikasi
 const getGlcmInsights = (
   result: string,
   g?: FeatureAnalysis['glcm']
@@ -193,11 +155,7 @@ const UNHEALTHY_ACTIONS = [
   'Konsultasikan pengobatan (garam akuarium/obat antijamur) bila gejala memburuk.',
 ];
 
-/* ──────────────────────────────────────────────────────────────────────
- * 1. Peringatan domain shift — dirender TERPISAH oleh layar, tepat
- *    setelah foto utama & sebelum badge Hasil Klasifikasi, agar membingkai
- *    seluruh hasil di bawahnya dan tidak terlewat.
- * ──────────────────────────────────────────────────────────────────── */
+// Kartu peringatan kondisi foto OOD (Out-of-Distribution)
 export function OodWarningCard({
   ood,
   cardBg,
@@ -230,10 +188,7 @@ export function OodWarningCard({
   );
 }
 
-/* ──────────────────────────────────────────────────────────────────────
- * 3. Lampiran teknis: Verifikasi Objek (OOD) + Info Analisis digabung
- *    dalam satu kartu di bagian paling bawah (di atas tombol aksi).
- * ──────────────────────────────────────────────────────────────────── */
+// Kartu lampiran detail teknis (OOD & metadata inferensi)
 export function TechnicalDetailsCard({
   ood,
   meta,
@@ -295,11 +250,7 @@ export function TechnicalDetailsCard({
   );
 }
 
-/* ──────────────────────────────────────────────────────────────────────
- * 2. Kartu utama wawasan: Probabilitas → Rekomendasi → Fitur & Interpretasi
- *    (+ Detail Teknis bila includeTechnical, default true).
- * ──────────────────────────────────────────────────────────────────── */
-
+// Komponen utama kartu wawasan analisis
 interface Props extends InsightTone {
   result: string;
   probabilities?: ClassProbabilities;
@@ -307,8 +258,6 @@ interface Props extends InsightTone {
   ood?: OodInfo;
   meta?: ScanMeta;
   onGoToDiseases?: () => void;
-  /** Render kartu Detail Teknis di dalam komponen ini. Matikan (false)
-   * bila layar ingin menempatkan TechnicalDetailsCard secara manual. */
   includeTechnical?: boolean;
 }
 
@@ -369,6 +318,10 @@ export default function AnalysisInsights({
           <View style={styles.header}>
             <MaterialCommunityIcons name="clipboard-list-outline" size={22} color={danger} />
             <Text style={[styles.title, { color: textColor }]}>Rekomendasi Tindakan</Text>
+          </View>
+          <View style={[styles.aiSupportBadge, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
+            <MaterialCommunityIcons name="robot-outline" size={12} color={primary} />
+            <Text style={[styles.aiSupportBadgeText, { color: primary }]}>Panduan Perawatan (AI Generatif — Pendukung)</Text>
           </View>
           {UNHEALTHY_ACTIONS.map((line, i) => (
             <View key={i} style={styles.bulletRow}>
@@ -495,6 +448,20 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
     marginLeft: 8,
+  },
+  aiSupportBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+    marginBottom: 10,
+    gap: 5,
+  },
+  aiSupportBadgeText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 9,
   },
   subLabel: {
     fontFamily: 'Inter_500Medium',

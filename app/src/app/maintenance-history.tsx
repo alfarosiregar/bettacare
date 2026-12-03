@@ -5,7 +5,7 @@ import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
 import { useDatabase } from '../context/DatabaseContext';
-import { Swipeable } from 'react-native-gesture-handler';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import ConfirmDeleteModal from '../components/ConfirmDeleteModal';
 import FadeInView from '../components/FadeInView';
 
@@ -99,7 +99,7 @@ export default function MaintenanceHistoryScreen() {
         {filteredHistory.length > 0 ? (
           filteredHistory.map((item, index) => (
             <FadeInView key={item.id} delay={index * 50}>
-              <Swipeable
+              <ReanimatedSwipeable
                 renderRightActions={() => renderRightActions(item.id)}
               >
                 <View style={[styles.historyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -116,7 +116,7 @@ export default function MaintenanceHistoryScreen() {
                     {formatDate(item.completedAt)}
                   </Text>
                 </View>
-              </Swipeable>
+              </ReanimatedSwipeable>
             </FadeInView>
           ))
         ) : (

@@ -3,17 +3,7 @@ import { View, Text, StyleSheet, Image, Pressable } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import type { FeatureAnalysis } from '../types/domain';
 
-/**
- * Visualisasi proses ekstraksi fitur (RGB + GLCM) untuk kebutuhan skripsi.
- *
- * Gambar berupa data URI JPEG yang dirender backend dari citra 224x224 yang
- * SAMA dengan input model — bukan re-render di sisi klien. Dipakai bersama
- * oleh layar Hasil Analisis (result.tsx) dan Detail Analisis riwayat
- * (history-detail.tsx).
- *
- * Layout: baris 1 = grayscale | heatmap GLCM, baris 2 = kanal R|G|B,
- * baris 3 = histogram RGB full-width. Semua item bisa ditekan untuk zoom.
- */
+/** Visualisasi proses ekstraksi fitur (RGB dan GLCM) */
 
 interface VisualizationsProps {
   visualizations?: NonNullable<FeatureAnalysis['visualizations']>;
@@ -91,12 +81,15 @@ export default function FeatureVisualizations({
           <View style={styles.halfTile}>
             <VisualizationTile
               uri={visualizations.glcm_heatmap}
-              label="Matriks GLCM 256² (skala log)"
+              label="Distribusi Tekstur (GLCM)"
               onZoom={onZoom}
             />
           </View>
         )}
       </View>
+      <Text style={styles.glcmCaption}>
+        Visualisasi Distribusi Tekstur GLCM (Matriks Ko-okurensi Piksel Input Model) — bukan peta keputusan penyakit.
+      </Text>
 
       <View style={styles.row}>
         {channels.map((ch) =>
@@ -151,6 +144,16 @@ const styles = StyleSheet.create({
     color: 'rgba(120,120,120,1)',
     marginBottom: 14,
     lineHeight: 16,
+  },
+  glcmCaption: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 10,
+    color: 'rgba(120,120,120,1)',
+    lineHeight: 15,
+    marginTop: -4,
+    marginBottom: 12,
+    paddingHorizontal: 4,
+    fontStyle: 'italic',
   },
   row: {
     flexDirection: 'row',

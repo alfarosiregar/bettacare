@@ -30,8 +30,7 @@ export default function HistoryDetailScreen() {
   const { colorScheme, colors } = useTheme();
   const { history, removeHistory } = useDatabase();
   const [showDeleteModal, setShowDeleteModal] = useState(false);
-  /* Zoom visualisasi ekstraksi fitur (ImageViewing). Data dari Firebase bisa
-   * berisi nilai non-string (scan lama) — saring di render. */
+  // Zoom visualisasi ekstraksi fitur atau foto utama
   const [zoomUri, setZoomUri] = useState<string | number | null>(null);
   const insets = useSafeAreaInsets();
 
@@ -93,8 +92,7 @@ export default function HistoryDetailScreen() {
           )}
         />
 
-        {/* Peringatan domain shift — membingkai seluruh hasil di bawahnya.
-         * Kartu wawasan utama dirender SETELAH badge & kesimpulan AI. */}
+        {/* Peringatan OOD */}
         <OodWarningCard
           ood={item.ood}
           cardBg={colors.card}
@@ -110,24 +108,24 @@ export default function HistoryDetailScreen() {
             style={[
               styles.badge,
               { 
-                backgroundColor: isHealthy ? colors.primaryMuted : colors.dangerMuted,
-                borderColor: isHealthy ? colors.primary : colors.danger 
+                backgroundColor: isUnknown ? colors.border : (isHealthy ? colors.primaryMuted : colors.dangerMuted),
+                borderColor: isUnknown ? colors.border : (isHealthy ? colors.primary : colors.danger)
               }
             ]}
           >
             <MaterialCommunityIcons
-              name={isHealthy ? 'check-circle' : 'alert-circle'}
+              name={isUnknown ? 'help-circle' : (isHealthy ? 'check-circle' : 'alert-circle')}
               size={28}
-              color={isHealthy ? colors.primary : colors.danger}
+              color={isUnknown ? colors.textMuted : (isHealthy ? colors.primary : colors.danger)}
               style={{ marginRight: 10 }}
             />
             <Text
               style={[
                 styles.badgeText,
-                { color: isHealthy ? colors.primary : colors.danger },
+                { color: isUnknown ? colors.text : (isHealthy ? colors.primary : colors.danger) },
               ]}
             >
-              {item.result}
+              {isUnknown ? 'Bukan Ikan Cupang' : item.result}
             </Text>
           </View>
 
@@ -138,7 +136,7 @@ export default function HistoryDetailScreen() {
                   styles.confidenceFill,
                   {
                     width: `${item.confidence ?? 0}%`,
-                    backgroundColor: isHealthy ? colors.primary : colors.danger,
+                    backgroundColor: isUnknown ? colors.textMuted : (isHealthy ? colors.primary : colors.danger),
                   },
                 ]}
               />
@@ -149,20 +147,32 @@ export default function HistoryDetailScreen() {
           </View>
         </View>
 
+        {/* Disclaimer wajib: hasil model bukan diagnosis klinis */}
+        <View style={[styles.disclaimerCard, { backgroundColor: colors.warningMuted, borderColor: colors.warning }]}>
+          <View style={styles.disclaimerHeader}>
+            <MaterialCommunityIcons name="alert-circle-outline" size={20} color={colors.warning} />
+            <Text style={[styles.disclaimerTitle, { color: colors.warning }]}>PENTING — BUKAN DIAGNOSIS KLINIS</Text>
+          </View>
+          <Text style={[styles.disclaimerText, { color: colors.textMuted }]}>
+            Hasil ini merupakan deteksi indikator visual berbasis AI, bukan diagnosis medis. Selalu konsultasikan kondisi ikan dengan dokter hewan atau ahli akuakultur untuk keputusan penanganan.
+          </Text>
+        </View>
+
         {/* Kesimpulan AI — ringkasan bahasa manusia tepat setelah vonis */}
         {item.ai_analysis && (
           <View style={[styles.aiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.aiHeader}>
               <MaterialCommunityIcons name="robot-outline" size={24} color={colors.primary} />
               <Text style={[styles.aiTitle, { color: colors.text }]}>Kesimpulan</Text>
+              <View style={[styles.aiBadge, { backgroundColor: 'rgba(59, 130, 246, 0.12)' }]}>
+                <Text style={[styles.aiBadgeText, { color: colors.primary }]}>AI Generatif — Pendukung</Text>
+              </View>
             </View>
             <MarkdownText content={item.ai_analysis} style={[styles.aiText, { color: colors.text }]} />
           </View>
         )}
 
-        {/* Wawasan analisis: probabilitas per kelas, rekomendasi tindakan,
-         * fitur & interpretasi (kartu gabungan). Bisa kosong untuk scan lama
-         * sebelum fitur ini ada. */}
+        {/* Wawasan analisis */}
         <AnalysisInsights
           result={item.result}
           probabilities={item.probabilities}
@@ -177,8 +187,7 @@ export default function HistoryDetailScreen() {
           includeTechnical={false}
         />
 
-        {/* Visualisasi proses ekstraksi (RGB + GLCM) — hanya bila semua URI
-         * berupa string (scan baru dari backend yang sudah mendukung). */}
+        {/* Visualisasi ekstraksi fitur (RGB dan GLCM) */}
         {features?.visualizations &&
           typeof features.visualizations.grayscale === 'string' && (
             <View style={[styles.featuresCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -335,6 +344,40 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter_600SemiBold',
     fontSize: 16,
     marginLeft: 8,
+  },
+  aiBadge: {
+    marginLeft: 'auto',
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: 8,
+  },
+  aiBadgeText: {
+    fontFamily: 'Inter_600SemiBold',
+    fontSize: 9,
+  },
+  disclaimerCard: {
+    width: '100%',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    marginBottom: 16,
+  },
+  disclaimerHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  disclaimerTitle: {
+    fontFamily: 'Inter_700Bold',
+    fontSize: 11,
+    letterSpacing: 0.4,
+    marginLeft: 6,
+    flex: 1,
+  },
+  disclaimerText: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 12,
+    lineHeight: 18,
   },
   aiText: {
     fontFamily: 'Inter_400Regular',

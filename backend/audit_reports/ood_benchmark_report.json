@@ -1,0 +1,158 @@
+{
+  "in_domain_count": 50,
+  "ood_count": 50,
+  "ood_source": "Proxy offline dari scikit-image (kucing, manusia, cangkir, kamera, roket, teks, koin, bulan, bata, rumput, kerikil) + augmentasi.",
+  "similarity_distribution": {
+    "in_domain": {
+      "min": 0.747,
+      "mean": 0.8282200000000001,
+      "max": 0.884
+    },
+    "ood": {
+      "min": 0.301,
+      "mean": 0.38804,
+      "max": 0.528
+    }
+  },
+  "results": [
+    {
+      "threshold": 0.4,
+      "FRR": 0.0,
+      "FAR": 34.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 50.0,
+        "object": 30.0,
+        "text": 20.0,
+        "texture": 33.33333333333333
+      }
+    },
+    {
+      "threshold": 0.45,
+      "FRR": 0.0,
+      "FAR": 18.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 40.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 33.33333333333333
+      }
+    },
+    {
+      "threshold": 0.5,
+      "FRR": 0.0,
+      "FAR": 2.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 6.666666666666667
+      }
+    },
+    {
+      "threshold": 0.55,
+      "FRR": 0.0,
+      "FAR": 0.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 0.0
+      }
+    },
+    {
+      "threshold": 0.6,
+      "FRR": 0.0,
+      "FAR": 0.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 0.0
+      }
+    },
+    {
+      "threshold": 0.63,
+      "FRR": 0.0,
+      "FAR": 0.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 0.0
+      }
+    },
+    {
+      "threshold": 0.65,
+      "FRR": 0.0,
+      "FAR": 0.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 0.0
+      }
+    },
+    {
+      "threshold": 0.7,
+      "FRR": 0.0,
+      "FAR": 0.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 0.0
+      }
+    },
+    {
+      "threshold": 0.72,
+      "FRR": 0.0,
+      "FAR": 0.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 0.0
+      }
+    },
+    {
+      "threshold": 0.74,
+      "FRR": 0.0,
+      "FAR": 0.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 0.0
+      }
+    },
+    {
+      "threshold": 0.75,
+      "FRR": 2.0,
+      "FAR": 0.0,
+      "animal_detected_rate": 40.0,
+      "FAR_by_category": {
+        "animal": 0.0,
+        "object": 0.0,
+        "text": 0.0,
+        "texture": 0.0
+      }
+    }
+  ],
+  "separation_band": {
+    "ood_max": 0.528,
+    "in_domain_min": 0.747
+  },
+  "recommended_threshold": 0.64,
+  "recommendation_basis": "Titik tengah pita separasi [0.528; 0.747] (OOD max .. ikan min)",
+  "deployed_threshold": 0.63
+}

@@ -1,0 +1,26 @@
+RELIABILITAS LABEL ANTAR PAKAR (INTER-RATER RELIABILITY)
+==============================================================================
+STATUS: DATA PENILAIAN PAKAR
+Sumber: /home/darkotech/Aplikasi/ahmad/betta-care-app/backend/expert_ratings.json
+
+KRITERIA PENILAIAN (diisi di template):
+  SEHAT       : sirip utuh, warna cerah, tidak ada bercak kapas, sisik rapi, aktif.
+  TIDAK_SEHAT : sirip robek, bercak putih/kapas, perut membengkak/sisik nanas, bintik putih, lemas.
+
+PAKAR:
+  rater_1: Pakar 1 — ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi
+  rater_2: Pakar 2 — ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi
+  rater_3: Pakar 3 — ISI: pendidikan/bidang keahlian, pengalaman (tahun), afiliasi
+
+Total sampel pada file : 226
+Sampel lengkap 3 rater : 0
+Sampel belum lengkap  : 226
+  Contoh yang belum lengkap: IMG_5221.jpg, IMG_5222.jpg, IMG_5223.jpg, IMG_5224.jpg, IMG_5225.jpg, IMG_5226.jpg, IMG_5227.jpg, IMG_5228.jpg, IMG_5229.jpg, IMG_5230.jpg, IMG_5231.jpg, IMG_5232.jpg, IMG_5233.jpg, IMG_5234.jpg, IMG_5235.jpg, IMG_5236.jpg, IMG_5239.jpg, IMG_5241.jpg, IMG_5242.jpg, IMG_5244.jpg ...
+
+HASIL: BELUM DAPAT DIHITUNG.
+Isi rater_1/rater_2/rater_3 pada expert_ratings.json (atau file hasil
+penilaian pakar), lalu jalankan ulang:
+  python calculate_kappa.py --ratings expert_ratings_filled.json
+
+Untuk memvalidasi pipeline tanpa data pakar, jalankan mode demo:
+  python calculate_kappa.py --demo

@@ -1,0 +1,79 @@
+EVALUASI KOMPREHENSIF MODEL BETTACARE
+==============================================================================
+Jumlah citra dievaluasi : 50
+Distribusi label asli    : {'SEHAT': 39, 'TIDAK_SEHAT': 11}
+Threshold utama         : 0.89 (hasil kalibrasi validation, decision_threshold.json)
+
+DEFINISI KELAS POSITIF: TIDAK_SEHAT (penyakit) — TP_sick, FN_sick, FP_healthy, TN_healthy.
+False negative = ikan sakit diprediksi SEHAT (paling berbahaya untuk skrining).
+
+CONFUSION MATRIX (disease-positive = TIDAK_SEHAT):
+                     prediksi TIDAK_SEHAT   prediksi SEHAT
+  aktual TIDAK_SEHAT          7                  4
+  aktual SEHAT               27                 12
+
+METRIK PADA THRESHOLD 0.89:
+  Accuracy                 : 38.00%
+  Kelas TIDAK_SEHAT       : precision=20.59%, recall=63.64%, specificity=30.77%, F1=31.11%
+  Kelas SEHAT              : precision=75.00%, recall=30.77%, F1=43.64%
+
+PERBANDINGAN THRESHOLD:
+| Threshold | Accuracy | Recall TIDAK | Precision TIDAK | Specificity TIDAK | F1 TIDAK | Recall SEHAT |
+|---|---|---|---|---|---|---|
+| 0.50 | 78.00% | 9.09% | 50.00% | 97.44% | 15.38% | 97.44% |
+| 0.80 | 56.00% | 54.55% | 26.09% | 56.41% | 35.29% | 56.41% |
+| 0.88 | 38.00% | 63.64% | 20.59% | 30.77% | 31.11% | 30.77% |
+| 0.89 | 38.00% | 63.64% | 20.59% | 30.77% | 31.11% | 30.77% |
+| 0.95 | 24.00% | 100.00% | 22.45% | 2.56% | 36.67% | 2.56% |
+
+ERROR BREAKDOWN (threshold utama) — total misklasifikasi: 31 citra:
+  Per format:
+    JPG: 31 error / 50 citra
+  Per kecerahan (rata-rata grayscale 224x224):
+    normal-rendah (110-130): 28 error / 45 citra
+    normal-tinggi (130-150): 3 error / 5 citra
+
+FALSE POSITIVE (sehat diprediksi TIDAK SEHAT) — 27 citra:
+  IMG_5225.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.4305 | brightness=122.0
+  IMG_5223.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.6181 | brightness=121.0
+  IMG_5221.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.6390 | brightness=124.3
+  IMG_5224.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.6808 | brightness=121.0
+  IMG_5222.jpg | JPG | fish_id=FISH_H_001 | prob_healthy=0.6888 | brightness=123.4
+  IMG_5267.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.6980 | brightness=127.5
+  IMG_5268.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.7023 | brightness=128.4
+  IMG_5234.jpg | JPG | fish_id=FISH_H_003 | prob_healthy=0.7124 | brightness=125.9
+  IMG_5252.jpg | JPG | fish_id=FISH_H_008 | prob_healthy=0.7139 | brightness=128.0
+  IMG_5250.jpg | JPG | fish_id=FISH_H_008 | prob_healthy=0.7306 | brightness=130.8
+  IMG_5236.jpg | JPG | fish_id=FISH_H_004 | prob_healthy=0.7379 | brightness=146.6
+  IMG_5269.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.7457 | brightness=128.8
+  IMG_5235.jpg | JPG | fish_id=FISH_H_003 | prob_healthy=0.7499 | brightness=126.1
+  IMG_5266.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.7594 | brightness=126.0
+  IMG_5265.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.7652 | brightness=127.7
+  IMG_5231.jpg | JPG | fish_id=FISH_H_003 | prob_healthy=0.7728 | brightness=125.9
+  IMG_5241.jpg | JPG | fish_id=FISH_H_005 | prob_healthy=0.7805 | brightness=126.0
+  IMG_5239.jpg | JPG | fish_id=FISH_H_004 | prob_healthy=0.8072 | brightness=147.0
+  IMG_5262.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.8083 | brightness=129.0
+  IMG_5244.jpg | JPG | fish_id=FISH_H_007 | prob_healthy=0.8183 | brightness=120.7
+  IMG_5248.jpg | JPG | fish_id=FISH_H_007 | prob_healthy=0.8275 | brightness=123.4
+  IMG_5246.jpg | JPG | fish_id=FISH_H_007 | prob_healthy=0.8378 | brightness=122.5
+  IMG_5254.jpg | JPG | fish_id=FISH_H_008 | prob_healthy=0.8386 | brightness=129.9
+  IMG_5264.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.8524 | brightness=129.9
+  IMG_5251.jpg | JPG | fish_id=FISH_H_008 | prob_healthy=0.8545 | brightness=127.9
+  IMG_5263.jpg | JPG | fish_id=FISH_H_010 | prob_healthy=0.8559 | brightness=129.4
+  IMG_5242.jpg | JPG | fish_id=FISH_H_006 | prob_healthy=0.8750 | brightness=126.4
+
+FALSE NEGATIVE (sakit diprediksi SEHAT) — 4 citra:
+  IMG_5374.jpg | JPG | fish_id=FISH_U_005 | prob_healthy=0.9288 | brightness=123.3
+  IMG_5373.jpg | JPG | fish_id=FISH_U_005 | prob_healthy=0.9183 | brightness=127.9
+  IMG_5371.jpg | JPG | fish_id=FISH_U_005 | prob_healthy=0.9169 | brightness=121.5
+  IMG_5372.jpg | JPG | fish_id=FISH_U_005 | prob_healthy=0.9123 | brightness=127.8
+
+CATATAN GEJALA DINI:
+Dataset tidak memiliki label stadium/gejala dini yang terverifikasi. Daftar
+false negative di atas adalah kandidat kegagalan deteksi yang perlu diperiksa
+manual; JANGAN labeli sebagai 'gejala dini' tanpa verifikasi pakar.
+
+CATATAN METODOLOGIS:
+Evaluasi langsung pada group-aware test split. Provenance training menyatakan model dilatih ulang dengan split group-aware (fish_id); tidak ada grup ikan yang muncul di lebih dari satu subset, sehingga angka test ini bebas leakage lintas-foto ikan yang sama.
+Ambang deployment 0.89 dibaca dari backend/decision_threshold.json (dipilih di validation oleh calibrate_threshold.py). Ambang 0.50/0.80/0.88/0.95 ditampilkan sebagai pembanding.
+Metrik specificity TIDAK_SEHAT = proporsi ikan sehat yang benar diprediksi sehat (true negative rate untuk penyakit).

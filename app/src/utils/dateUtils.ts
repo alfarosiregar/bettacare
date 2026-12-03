@@ -3,16 +3,7 @@ const MONTH_NAMES_ID = [
   'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
 ];
 
-/**
- * Memformat tanggal riwayat diagnosis secara ramah manusia (human-readable)
- * berdasarkan waktu kapan diagnosis dilakukan (createdAt).
- *
- * Contoh hasil:
- * - "Hari ini, 14:30 WIB" (jika diagnosis dilakukan di hari yang sama)
- * - "Kemarin, 09:15 WIB" (jika diagnosis dilakukan kemarin)
- * - "28 Mei, 14:20 WIB" (jika di tahun yang sama)
- * - "15 Des 2025, 10:00 WIB" (jika di tahun berbeda)
- */
+/** Format tanggal riwayat ke teks ramah pengguna */
 export function formatHistoryDate(createdAt?: string | number | Date | null, fallbackDate?: string): string {
   if (!createdAt && fallbackDate) {
     return fallbackDate;

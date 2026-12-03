@@ -26,6 +26,12 @@ app/android/.cxx/
 *.apk
 *.aab
 
+# Artefak checkpoint training (dibuat otomatis oleh train_model.py)
+backend/betta_model.stage*.best.weights.h5
+
+# Cache fitur hasil audit (bisa dibuat ulang)
+backend/audit_reports/cache/
+
 # Log & Output Sementara
 *.log
 backend/train_rerun_v2.log
@@ -36,6 +42,12 @@ yarn-error.log*
 # Folder & Berkas Cadangan Duplikat
 bettacare-clean/
 bettacare-clean.zip
+
+# Paket penilaian pakar (foto netral, form, mapping, hasil gabungan)
+backend/expert_review/photos/
+backend/expert_review/forms/
+backend/expert_review/private/
+backend/expert_ratings_filled.json
 
 # File Konfigurasi Editor & Sistem Operasi
 .DS_Store

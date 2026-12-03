@@ -1,17 +1,7 @@
-/**
- * Resolver sumber gambar terpusat untuk render <Image />.
- *
- * Field `image` di database disimpan sebagai salah satu dari:
- *  - string key asset   : 'healthy_halfmoon' | 'healthy_plakat' | 'fungus' | 'fin_rot'
- *  - data URI / URI jaringan : 'data:image/...' | 'http(s)://...'
- *  - string kosong      : gambar hilang / rusak → pakai placeholder
- *
- * Angka hasil require() (dari data lama) juga diterima demi kompatibilitas.
- */
+/** Resolver sumber gambar terpusat untuk render Image */
 
-// Placeholder dipakai bila tidak ada gambar valid, agar <Image> tidak menerima
-// source undefined/null (penyebab utama gambar "hilang" di UI).
-// @ts-ignore -- require diketik sebagai number oleh Metro, aman dipakai langsung.
+// Fallback gambar placeholder
+// @ts-ignore
 const PLACEHOLDER = require('../../assets/images/healthy_halfmoon_1785166203088.png');
 
 const ASSET_MAP: Record<string, number> = {
@@ -23,12 +13,12 @@ const ASSET_MAP: Record<string, number> = {
 
 export const resolveImage = (imageOrPath: any) => {
   if (imageOrPath === null || imageOrPath === undefined) return PLACEHOLDER;
-  if (typeof imageOrPath === 'number') return imageOrPath; // Asset module lokal (data lama)
+  if (typeof imageOrPath === 'number') return imageOrPath;
 
   if (typeof imageOrPath === 'string') {
-    if (imageOrPath.length === 0) return PLACEHOLDER; // Tanpa gambar → placeholder
+    if (imageOrPath.length === 0) return PLACEHOLDER;
 
-    // Data URI (thumbnail base64) atau URI jaringan → biarkan RN memuat via uri.
+    // Data URI atau URL jaringan
     if (
       imageOrPath.startsWith('data:') ||
       imageOrPath.startsWith('http://') ||
@@ -37,9 +27,7 @@ export const resolveImage = (imageOrPath: any) => {
       return { uri: imageOrPath };
     }
 
-    // file:// LOKAL SENGJAHA DITOLAK: URI cache kamera mati setelah cache app
-    // dibersihkan, sehingga riwayat lama tampil kosong. Data dengan file://
-    // dianggap sudah tidak valid → placeholder.
+    // Abaikan URI lokal sementara
     if (imageOrPath.startsWith('file://')) return PLACEHOLDER;
 
     // Key asset bernama (format penyimpanan baru).

@@ -1,16 +1,19 @@
 import os
 import glob
+import json
 import argparse
+from datetime import datetime, timezone
 # pyrefly: ignore [missing-import]
 import cv2
 import numpy as np
 import tensorflow as tf
 from skimage.feature import graycomatrix, graycoprops
 # pyrefly: ignore [missing-import]
-from sklearn.model_selection import train_test_split, StratifiedKFold
 from sklearn.metrics import confusion_matrix, classification_report
 # pyrefly: ignore [missing-import]
 from tensorflow.keras.applications.mobilenet_v2 import MobileNetV2, preprocess_input
+
+from audit_utils import allocate_dataset, load_manifest, manifest_items, write_json, write_text
 
 # ============================================================================
 # PROTOKOL PENGUJIAN (untuk dokumentasi skripsi)
@@ -24,10 +27,11 @@ from tensorflow.keras.applications.mobilenet_v2 import MobileNetV2, preprocess_i
 #    30 Sep 2026: foto ikan sakit gaya jurnalistik (artikel Kompas) vonis
 #    SEHAT 97.65% — domain shift: RGB mean 200-211 vs dataset 121-125,
 #    kontras GLCM 229 vs maks dataset 137, OOD similarity 0.621 (di bawah
-#    ambang 0.63, lolos karena sinyal animal-detected).
+#    ambang 0.63). Sejak perbaikan logika OOD, kasus seperti ini DITOLAK
+#    sebagai bukan ikan cupang (animal-detection tidak lagi meloloskan citra).
 #    KESIMPULAN: model TIDAK dijamin di luar domain foto akuarium; peringatan
-#    in-app ditambahkan (OOD similarity < 0.63) dan augmentasi latih diperlebar
-#    (scale 0.5-1.0, brightness 0.5-2.0) untuk pelatihan ulang berikutnya.
+#    in-app ditambahkan dan augmentasi latih diperlebar (scale 0.5-1.0,
+#    brightness 0.5-2.0).
 # ============================================================================
 
 class HybridDataGenerator(tf.keras.utils.Sequence):
@@ -116,7 +120,7 @@ class HybridDataGenerator(tf.keras.utils.Sequence):
             #    SEHAT 97.65% karena citra begitu jauh dari distribusi latih
             #    (dataset: latar gelap, ikan ±24% frame; GLCM kontras foto
             #    jurnalistik 229 vs maks dataset 137; OOD sim 0.621 di bawah
-            #    ambang 0.63 tapi lolos karena sinyal "animal detected").
+            #    ambang 0.63 — kini ditolak oleh modul OOD).
             #    Range augmentasi di bawah diperlebar agar model belajar
             #    invariansi framing & pencahayaan ekstrem.
             if self.augment:
@@ -220,9 +224,9 @@ def build_model():
     return model, base_model
 
 
-def make_callbacks(monitor: str) -> list:
-    """Callbacks standar (Early Stopping + ReduceLROnPlateau)."""
-    return [
+def make_callbacks(monitor: str, checkpoint_path: str | None = None) -> list:
+    """Callbacks standar (Early Stopping + ReduceLROnPlateau + checkpoint)."""
+    callbacks = [
         tf.keras.callbacks.EarlyStopping(
             monitor=monitor,
             patience=5,
@@ -236,9 +240,23 @@ def make_callbacks(monitor: str) -> list:
             verbose=1
         )
     ]
+    if checkpoint_path:
+        # Simpan bobot terbaik per stage. Tanpa ini, model akhir adalah bobot
+        # epoch TERAKHIR stage 2 yang bisa jauh lebih buruk dari stage 1
+        # (val_loss meledak pada dataset kecil).
+        callbacks.append(
+            tf.keras.callbacks.ModelCheckpoint(
+                filepath=checkpoint_path,
+                monitor=monitor,
+                save_best_only=True,
+                save_weights_only=True,
+                verbose=0,
+            )
+        )
+    return callbacks
 
 
-def fine_tune_model(model, base_model, train_generator, val_generator, class_weight, epochs=10):
+def fine_tune_model(model, base_model, train_generator, val_generator, class_weight, epochs=10, checkpoint_path=None):
     """
     Stage 2: buka sebagian layer atas MobileNetV2 dan fine-tune dengan learning
     rate kecil. BatchNorm tetap dibekukan agar statistik pre-trained tidak rusak
@@ -253,7 +271,7 @@ def fine_tune_model(model, base_model, train_generator, val_generator, class_wei
         if isinstance(layer, tf.keras.layers.BatchNormalization):
             layer.trainable = False
 
-    trainable = sum(1 for l in model.layers if l.trainable)
+    trainable = sum(1 for l in base_model.layers if l.trainable)
     print(f"Fine-tuning: {trainable} layer di-unfreeze (dari {len(base_model.layers)} layer base).")
 
     model.compile(
@@ -267,7 +285,7 @@ def fine_tune_model(model, base_model, train_generator, val_generator, class_wei
         train_generator,
         validation_data=val_generator,
         epochs=epochs,
-        callbacks=make_callbacks(monitor),
+        callbacks=make_callbacks(monitor, checkpoint_path),
         class_weight=class_weight,
     )
     return model
@@ -293,6 +311,36 @@ def get_dataset_paths():
     
     return unhealthy_paths, healthy_paths
 
+def get_grouped_dataset():
+    """Ambil (paths, labels, groups, items) dari manifest untuk split group-aware.
+
+    Manifest dibuat oleh `audit_dataset.py`. Bila belum ada, fallback ke folder
+    dataset dengan fish_id = nama berkas (setiap foto jadi grup sendiri) agar
+    training tetap berjalan, disertai peringatan.
+    """
+    try:
+        items = manifest_items(load_manifest())
+    except FileNotFoundError:
+        print("⚠️  dataset_manifest.json belum ada → fallback fish_id = nama berkas.")
+        print("   Jalankan `python audit_dataset.py` agar split benar-benar group-aware.")
+        unhealthy_paths, healthy_paths = get_dataset_paths()
+        items = []
+        for path in unhealthy_paths:
+            items.append({
+                "file": path, "class_label": "TIDAK_SEHAT", "label_int": 0,
+                "fish_id": os.path.splitext(os.path.basename(path))[0],
+            })
+        for path in healthy_paths:
+            items.append({
+                "file": path, "class_label": "SEHAT", "label_int": 1,
+                "fish_id": os.path.splitext(os.path.basename(path))[0],
+            })
+
+    all_paths = [item["file"] for item in items]
+    all_labels = np.array([int(item["label_int"]) for item in items])
+    all_groups = np.array([str(item["fish_id"]) for item in items])
+    return all_paths, all_labels, all_groups, items
+
 def train_real_model():
     unhealthy_paths, healthy_paths = get_dataset_paths()
     
@@ -310,47 +358,69 @@ def train_real_model():
         print("Lalu jalankan script ini kembali.")
         return
     
-    # Gabungkan semua data
-    all_paths = unhealthy_paths + healthy_paths
-    # Label: 0 untuk TIDAK_SEHAT, 1 untuk SEHAT
-    all_labels = [0] * len(unhealthy_paths) + [1] * len(healthy_paths)
-    
+    # Gabungkan data + grup fish_id (WAJIB group-aware, TASK-DATA-02)
+    all_paths, all_labels, all_groups, items = get_grouped_dataset()
+    if len(all_paths) == 0:
+        print("❌ Dataset kosong.")
+        return
+
     print("Membangun arsitektur model Hybrid (MobileNetV2 + GLCM + BatchNormalization + Sigmoid)...")
     model, base_model = build_model()
-    
-    # Dataset Split (Train / Validation / Test) jika data cukup
-    num_unhealthy = len(unhealthy_paths)
-    num_healthy = len(healthy_paths)
+
+    # Dataset Split (Train / Validation / Test) berbasis fish_id, bukan citra.
+    # Seluruh foto satu ikan hanya berada di SATU subset.
+    num_unhealthy = int((all_labels == 0).sum())
+    num_healthy = int((all_labels == 1).sum())
     X_test, y_test = [], []
     if num_unhealthy >= 6 and num_healthy >= 6 and len(all_paths) >= 20:
-        # Split 1: pisahkan 15% sebagai TEST SET yang benar-benar terpisah (tidak dipakai training sama sekali)
-        # SEED DIPERPENING (42) → split identik antar run, evaluasi sebelum/sesudah
-        # perubahan augmentasi dapat dibandingkan apples-to-apples.
-        X_trainval, X_test, y_trainval, y_test = train_test_split(
-            all_paths, all_labels, test_size=0.15, random_state=42, stratify=all_labels
+        allocation = allocate_dataset(
+            items,
+            test_size=min(50, max(1, len(items) // 4)),
+            seed=42,
         )
-        # Split 2: dari sisa data, pisahkan validation (~15% dari total)
-        X_train, X_val, y_train, y_val = train_test_split(
-            X_trainval, y_trainval, test_size=0.18, random_state=42, stratify=y_trainval
+        splits = allocation["splits"]
+        audit = allocation["audit"]
+        assert audit["group_overlap_zero"], "Kebocoran fish_id antar subset terdeteksi!"
+        X_train = [item["file"] for item in splits["train"]]
+        y_train = [int(item["label_int"]) for item in splits["train"]]
+        # Bobot kelas dihitung HANYA dari data latih. Memakai all_labels
+        # (termasuk test) membocorkan komposisi kelas test ke proses training.
+        train_labels_for_weights = np.array(y_train)
+        X_val = [item["file"] for item in splits["val"]]
+        y_val = [int(item["label_int"]) for item in splits["val"]]
+        X_test = [item["file"] for item in splits["test"]]
+        y_test = np.array([int(item["label_int"]) for item in splits["test"]])
+        print(
+            f"Dataset Split (group-aware): {len(X_train)} Train, {len(X_val)} Validation, "
+            f"{len(X_test)} Test | overlap fish_id = 0"
         )
-        print(f"Dataset Split: {len(X_train)} Train, {len(X_val)} Validation, {len(X_test)} Test (terpisah)")
-        
+
         train_generator = HybridDataGenerator(X_train, y_train, batch_size=8, augment=True, shuffle=True)
-        val_generator = HybridDataGenerator(X_val, y_val, batch_size=8, augment=False, shuffle=False)
+        val_generator = HybridDataGenerator(X_val, y_val, batch_size=8, augment=False, shuffle=False) if X_val else None
     else:
         print("⚠️ Jumlah data < 10 gambar atau kelas < 2 sampel, melatih seluruh data tanpa Validation Split.")
-        train_generator = HybridDataGenerator(all_paths, all_labels, batch_size=8, augment=True, shuffle=True)
+        train_generator = HybridDataGenerator(all_paths, all_labels.tolist(), batch_size=8, augment=True, shuffle=True)
         val_generator = None
+        train_labels_for_weights = all_labels
+
+    # Checkpoint bobot terbaik per stage (hanya bila ada validation)
+    stage1_ckpt = os.path.join(os.path.dirname(__file__), "betta_model.stage1.best.weights.h5")
+    stage2_ckpt = os.path.join(os.path.dirname(__file__), "betta_model.stage2.best.weights.h5")
+    checkpoint1 = stage1_ckpt if val_generator else None
+    # Bersihkan checkpoint lama agar stage selection tidak memakai bobot run sebelumnya.
+    for stale in (stage1_ckpt, stage2_ckpt):
+        if os.path.exists(stale):
+            os.remove(stale)
 
     # Callbacks untuk Early Stopping & Learning Rate Reduction
     monitor = 'val_loss' if val_generator else 'loss'
-    callbacks = make_callbacks(monitor)
+    callbacks = make_callbacks(monitor, checkpoint1)
     
     # Class weighting untuk mengatasi imbalance SEHAT vs TIDAK_SEHAT
     # (mencegah model kolaps ke kelas mayoritas)
     from sklearn.utils.class_weight import compute_class_weight
-    classes = np.array(sorted(set(all_labels)))
-    weights = compute_class_weight('balanced', classes=classes, y=np.array(all_labels))
+    classes = np.array(sorted(set(train_labels_for_weights)))
+    weights = compute_class_weight('balanced', classes=classes, y=train_labels_for_weights)
     class_weight = {int(c): float(w) for c, w in zip(classes, weights)}
     print(f"Class weights: {class_weight}")
 
@@ -364,10 +434,33 @@ def train_real_model():
         class_weight=class_weight
     )
 
+    stage1_val_loss = None
+    if val_generator is not None and os.path.exists(stage1_ckpt):
+        model.load_weights(stage1_ckpt)
+        stage1_val_loss = float(model.evaluate(val_generator, verbose=0)[0])
+        print(f"Stage 1 best val_loss: {stage1_val_loss:.4f}")
+
     # Stage 2: fine-tune sebagian layer atas MobileNetV2 dengan LR kecil
     print("\nMemulai stage 2: fine-tuning layer atas MobileNetV2...")
-    model = fine_tune_model(model, base_model, train_generator, val_generator, class_weight)
-    
+    model = fine_tune_model(
+        model, base_model, train_generator, val_generator, class_weight,
+        checkpoint_path=stage2_ckpt if val_generator else None,
+    )
+
+    # Pilih bobot dengan val_loss terbaik LINTAS stage. Sebelumnya model yang
+    # disimpan adalah bobot akhir stage 2 yang belum tentu lebih baik; pada
+    # dataset ini stage 2 sempat menurunkan val_accuracy dari 0.45 ke 0.27.
+    selected_stage = "stage2"
+    stage2_val_loss = None
+    if val_generator is not None and os.path.exists(stage2_ckpt):
+        model.load_weights(stage2_ckpt)
+        stage2_val_loss = float(model.evaluate(val_generator, verbose=0)[0])
+        print(f"Stage 2 best val_loss: {stage2_val_loss:.4f}")
+        if stage1_val_loss is not None and stage1_val_loss <= stage2_val_loss:
+            model.load_weights(stage1_ckpt)
+            selected_stage = "stage1"
+            print("Memilih bobot stage 1 (val_loss lebih rendah).")
+
     # Save the model
     save_path = os.path.join(os.path.dirname(__file__), "betta_model.h5")
     model.save(save_path)
@@ -406,31 +499,83 @@ def train_real_model():
             f.write(report_text)
         print(f"\n📄 Laporan evaluasi disimpan di: {report_path}")
 
+    # ===== Provenance: bukti model dilatih dengan split group-aware =====
+    # Tanpa berkas ini, audit tidak bisa membedakan model hasil retrain dari
+    # model lama yang masih image-level split.
+    if "allocation" in locals():
+        provenance = {
+            "trained_at": datetime.now(timezone.utc).isoformat(),
+            "model_file": "betta_model.h5",
+            "protocol": "group-aware (fish_id)",
+            "split_counts": allocation["audit"]["counts"],
+            "split_class_counts": allocation["audit"]["class_counts"],
+            "group_overlap_zero": allocation["audit"]["group_overlap_zero"],
+            "test_groups": allocation["config"]["test_groups"],
+            "seed": 42,
+            "label_mapping": {"0": "TIDAK_SEHAT", "1": "SEHAT"},
+            "selected_stage": selected_stage,
+            "stage1_best_val_loss": stage1_val_loss,
+            "stage2_best_val_loss": stage2_val_loss,
+            "output_activation": "sigmoid",
+            "loss": "BinaryCrossentropy(label_smoothing=0.05)",
+            "glcm_features": ["contrast", "correlation", "energy", "homogeneity"],
+        }
+        if "cm" in locals():
+            provenance["test_metrics"] = {
+                "n": int(len(X_test)),
+                "confusion_labels_0_1": cm.tolist(),
+                "accuracy": round(acc, 4),
+            }
+        write_json(
+            os.path.join(os.path.dirname(__file__), "audit_reports", "training_provenance.json"),
+            provenance,
+        )
+        print("\n🧾 Provenance training (group-aware) disimpan ke audit_reports/training_provenance.json")
+
 def train_kfold(k: int = 5):
-    """
-    K-Fold Cross Validation (opsional, via flag --kfold N).
-    Estimasi performa jauh lebih stabil untuk dataset kecil (~226 gambar)
-    dibanding satu split train/val/test. Tidak menyimpan model.
-    """
-    unhealthy_paths, healthy_paths = get_dataset_paths()
-    if len(unhealthy_paths) == 0 or len(healthy_paths) == 0:
-        print("❌ Dataset kosong. Isi backend/dataset/SEHAT dan TIDAK_SEHAT dulu.")
+    """K-Fold CV group-aware: StratifiedGroupKFold per fish_id (TASK-DATA-02)."""
+    all_paths, all_labels, all_groups, _items = get_grouped_dataset()
+    if len(all_paths) == 0:
+        print("Dataset kosong. Isi backend/dataset/SEHAT dan TIDAK_SEHAT dulu.")
         return
 
-    all_paths = unhealthy_paths + healthy_paths
-    all_labels = np.array([0] * len(unhealthy_paths) + [1] * len(healthy_paths))
-
     print("=" * 50)
-    print(f"K-FOLD CROSS VALIDATION (k={k})")
-    print(f"Total: {len(all_paths)} gambar ({len(healthy_paths)} sehat, {len(unhealthy_paths)} tidak sehat)")
+    print(f"K-FOLD CROSS VALIDATION (k={k}) - StratifiedGroupKFold")
+    print(f"Total: {len(all_paths)} gambar ({int((all_labels == 1).sum())} sehat, "
+          f"{int((all_labels == 0).sum())} tidak sehat), {len(set(all_groups))} fish_id")
     print("=" * 50)
 
+    from sklearn.model_selection import StratifiedGroupKFold
     from sklearn.utils.class_weight import compute_class_weight
-    skf = StratifiedKFold(n_splits=k, shuffle=True, random_state=42)
-    accuracies, recalls_sick = [], []
 
-    for fold, (train_idx, test_idx) in enumerate(skf.split(all_paths, all_labels), start=1):
-        print(f"\n───── FOLD {fold}/{k} ─────")
+    skf = StratifiedGroupKFold(n_splits=k, shuffle=True, random_state=42)
+    accuracies, recalls_sick = [], []
+    fold_log_lines = [
+        "AUDIT K-FOLD CROSS VALIDATION (StratifiedGroupKFold)",
+        "=" * 70,
+        f"k={k} | total={len(all_paths)} citra | {len(set(all_groups))} fish_id",
+        "",
+    ]
+
+    for fold, (train_idx, test_idx) in enumerate(
+        skf.split(np.zeros(len(all_labels)), all_labels, groups=all_groups), start=1
+    ):
+        train_groups = {all_groups[i] for i in train_idx}
+        test_groups = {all_groups[i] for i in test_idx}
+        overlap = train_groups & test_groups
+        assert not overlap, f"Kebocoran fish_id pada fold {fold}: {sorted(overlap)}"
+        print(f"\n----- FOLD {fold}/{k} -----")
+        print(
+            f"  train: {len(train_idx)} citra / {len(train_groups)} grup | "
+            f"test: {len(test_idx)} citra / {len(test_groups)} grup | overlap=0"
+        )
+        print(f"  test fish_id: {', '.join(sorted(test_groups))}")
+        fold_log_lines.append(
+            f"FOLD {fold}: train={len(train_idx)} citra/{len(train_groups)} grup | "
+            f"test={len(test_idx)} citra/{len(test_groups)} grup | overlap=0 | "
+            f"test_fish_id={', '.join(sorted(test_groups))}"
+        )
+
         X_train = [all_paths[i] for i in train_idx]
         y_train = all_labels[train_idx].tolist()
         X_test = [all_paths[i] for i in test_idx]
@@ -458,10 +603,18 @@ def train_kfold(k: int = 5):
 
     print("\n" + "=" * 50)
     print("RINGKASAN K-FOLD")
-    print(f"Accuracy        : {np.mean(accuracies) * 100:.2f}% ± {np.std(accuracies) * 100:.2f}%")
-    print(f"Recall TIDAK_SEHAT: {np.nanmean(recalls_sick) * 100:.2f}% ± {np.nanstd(recalls_sick) * 100:.2f}%")
+    print(f"Accuracy          : {np.mean(accuracies) * 100:.2f}% +/- {np.std(accuracies) * 100:.2f}%")
+    print(f"Recall TIDAK_SEHAT: {np.nanmean(recalls_sick) * 100:.2f}% +/- {np.nanstd(recalls_sick) * 100:.2f}%")
     print("=" * 50)
-
+    fold_log_lines += [
+        "",
+        f"Accuracy: {np.mean(accuracies) * 100:.2f}% +/- {np.std(accuracies) * 100:.2f}%",
+        f"Recall TIDAK_SEHAT: {np.nanmean(recalls_sick) * 100:.2f}% +/- {np.nanstd(recalls_sick) * 100:.2f}%",
+    ]
+    write_text(
+        os.path.join(os.path.dirname(__file__), "audit_reports", "group_kfold_audit.txt"),
+        "\n".join(fold_log_lines) + "\n",
+    )
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Training model klasifikasi kesehatan ikan cupang")

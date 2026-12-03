@@ -1,0 +1,57 @@
+AUDIT INTEGRITAS PREPROCESSING
+==============================================================================
+Status: PASS
+
+1. INPUT CITRA
+   Training : HybridDataGenerator mengembalikan img.astype(np.float32)
+              dengan rentang 0-255 (belum dinormalisasi manual).
+   Serving  : main._classify membuat
+              input_tensor = np.expand_dims(rgb_img.astype(np.float32), axis=0)
+              juga pada rentang 0-255.
+   Model    : layer Lambda `mobilenet_preprocess` menjalankan
+              preprocess_input SEKALI di dalam graph.
+
+2. BUKTI NUMERIK
+   Rentang input uji                 : [0.0, 255.0]
+   Max |manual - layer internal|     : 0.000e+00
+   Max |single - double preprocess|  : 1.992
+   Output preprocess (sekali)        : [-1.000, 1.000]
+   Sama dengan manual (sekali)       : True
+   Ganda menghasilkan nilai berbeda  : True
+
+3. CABANG GLCM & SCALER
+   Layer            : glcm_batchnorm
+   Units            : 4
+   moving_mean      : [36.179024, 0.585591, 0.032822, 0.290618]
+   moving_variance  : [3500.87207, 0.404891, 0.404954, 0.41128]
+   StandardScaler   : TIDAK ADA
+
+   BatchNormalization mempelajari moving mean/variance dari batch training.
+   Tidak ada StandardScaler yang di-fit pada seluruh dataset (train+test),
+   sehingga tidak ada leakage scaler. Saat inference, Keras memakai moving
+   statistics yang dipelajari dari training, bukan statistik data uji.
+
+4. TEMUAN SUMBER KODE
+   train_has_lambda_preprocess: True
+   train_manual_preprocess_before_fit: False
+   train_uses_standard_scaler: False
+   train_uses_batchnorm: True
+   main_manual_preprocess_on_main_input: False
+   main_predicts_with_raw_input: True
+   main_ood_preprocess_present: True
+
+5. HASIL CHECK
+   [PASS] Lambda preprocess ada di training
+   [PASS] Tidak ada preprocess manual sebelum fit
+   [PASS] Tidak ada StandardScaler eksternal
+   [PASS] BatchNormalization GLCM ada
+   [PASS] Tidak ada preprocess manual pada input model utama
+   [PASS] main.predict memakai input 0-255
+   [PASS] preprocess manual == layer internal (sekali)
+   [PASS] preprocess ganda menghasilkan nilai berbeda
+   [PASS] BatchNorm GLCM 4 fitur
+   [PASS] BatchNorm variance nonzero
+
+CATATAN: OOD branch di main.py memang memanggil preprocess_input manual
+untuk verifier MobileNetV2 terpisah. Itu BUKAN double scaling pada model
+utama; model utama tetap menerima citra 0-255 dan memprosesnya sekali.
