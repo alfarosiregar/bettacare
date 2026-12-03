@@ -283,9 +283,7 @@ export default function DashboardScreen() {
           </View>
         </FadeInView>
 
-        {/* ───────────────────────────────────────────────────────── */}
-        {/* MULTI-AQUARIUM COMMAND CENTER */}
-        {/* ───────────────────────────────────────────────────────── */}
+        {/* Multi-aquarium command center */}
         <FadeInView delay={150}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
             <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 0, flex: 1 }]} numberOfLines={1}>Akuarium Saya</Text>
@@ -333,7 +331,6 @@ export default function DashboardScreen() {
             })}
           </ScrollView>
         </FadeInView>
-        {/* ───────────────────────────────────────────────────────── */}
 
         {/* 2. Widget Parameter Air Ideal */}
         <FadeInView delay={200}>

@@ -218,7 +218,7 @@ export default function CameraScreen() {
   );
 }
 
-/* ═══════════════════════ STYLES ═══════════════════════ */
+/* Styles */
 const styles = StyleSheet.create({
   container: {
     flex: 1,

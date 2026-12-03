@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '../../context/ThemeContext';
 import FadeInView from '../../components/FadeInView';
 
-/* ───────────────────── Feature Card ───────────────────── */
+/* Feature Card */
 const FeatureCard = ({
   icon,
   iconColor,

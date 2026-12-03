@@ -18,8 +18,7 @@ import * as ScreenCapture from 'expo-screen-capture';
 
 SplashScreen.preventAutoHideAsync();
 
-// Explicitly allow screen capture (screenshots & recording) globally
-// This overrides the default Android behavior where secureTextEntry (passwords) blocks screenshots
+// Izinkan screenshot/recording global (termasuk di layar password).
 ScreenCapture.allowScreenCaptureAsync();
 
 

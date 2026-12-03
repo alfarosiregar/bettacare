@@ -24,13 +24,13 @@ import AnalysisInsights, {
 import MarkdownText from '../components/MarkdownText';
 import ImageViewerModal from '../components/ImageViewerModal';
 import ImageModalHeader from '../components/ImageModalHeader';
+import FadeInView from '../components/FadeInView';
 import Animated, {
   useSharedValue,
   useAnimatedStyle,
   withTiming,
   withRepeat,
   withSequence,
-  withDelay,
   Easing,
 } from 'react-native-reanimated';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
@@ -85,32 +85,6 @@ const FishSpinner = () => {
       <Text style={styles.spinnerEmoji}>🐠</Text>
     </Animated.View>
   );
-};
-
-/* ───────── Fade-in wrapper ───────── */
-const FadeIn = ({
-  children,
-  delay = 0,
-  style,
-}: {
-  children: React.ReactNode;
-  delay?: number;
-  style?: any;
-}) => {
-  const opacity = useSharedValue(0);
-  const offsetY = useSharedValue(20);
-
-  useEffect(() => {
-    opacity.value = withDelay(delay, withTiming(1, { duration: 600 }));
-    offsetY.value = withDelay(delay, withTiming(0, { duration: 600 }));
-  }, []);
-
-  const animStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-    transform: [{ translateY: offsetY.value }],
-  }));
-
-  return <Animated.View style={[animStyle, style]}>{children}</Animated.View>;
 };
 
 const LOADING_MESSAGES = [
@@ -628,7 +602,7 @@ export default function ResultScreen() {
         showsVerticalScrollIndicator={false}
       >
         {/* Image */}
-        <FadeIn delay={0}>
+        <FadeInView delay={0} duration={600}>
           <Pressable onPress={() => setZoomUri(displayUri || (uri as string))}>
             <Image
               source={displayUri ? { uri: displayUri } : { uri: uri as string }}
@@ -639,7 +613,7 @@ export default function ResultScreen() {
               <MaterialCommunityIcons name="magnify" size={20} color="#FFF" />
             </View>
           </Pressable>
-        </FadeIn>
+        </FadeInView>
 
         {/* Peringatan domain shift — membingkai seluruh hasil di bawahnya */}
         <OodWarningCard
@@ -650,7 +624,7 @@ export default function ResultScreen() {
         />
 
         {/* Classification badge */}
-        <FadeIn delay={200} style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+        <FadeInView delay={200} duration={600} style={[styles.resultCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <Text style={[styles.resultLabel, { color: colors.textMuted }]}>Hasil Klasifikasi</Text>
 
           <View
@@ -696,7 +670,7 @@ export default function ResultScreen() {
               </Text>
             </View>
           )}
-        </FadeIn>
+        </FadeInView>
 
         {/* Disclaimer wajib: hasil model bukan diagnosis klinis */}
         <View style={[styles.disclaimerCard, { backgroundColor: colors.warningMuted, borderColor: colors.warning }]}>
@@ -711,7 +685,7 @@ export default function ResultScreen() {
 
         {/* Kesimpulan AI — ringkasan bahasa manusia tepat setelah vonis */}
         {features && (
-          <FadeIn delay={250} style={[styles.aiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <FadeInView delay={250} duration={600} style={[styles.aiCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             <View style={styles.aiHeader}>
               <MaterialCommunityIcons name="robot-outline" size={24} color={colors.primary} />
               <Text style={[styles.aiTitle, { color: colors.text }]}>Kesimpulan</Text>
@@ -727,11 +701,11 @@ export default function ResultScreen() {
             ) : (
               <MarkdownText content={aiAnalysis || ''} style={[styles.aiText, { color: colors.text }]} />
             )}
-          </FadeIn>
+          </FadeInView>
         )}
 
         {/* Wawasan analisis */}
-        <FadeIn delay={300}>
+        <FadeInView delay={300} duration={600}>
           <AnalysisInsights
             result={result?.result || ''}
             probabilities={result?.probabilities}
@@ -745,11 +719,11 @@ export default function ResultScreen() {
             onGoToDiseases={isHealthy || isUnknown ? undefined : () => router.push({ pathname: '/disease-detail', params: { id: 1 } })}
             includeTechnical={false}
           />
-        </FadeIn>
+        </FadeInView>
 
         {/* Visualisasi ekstraksi fitur (RGB dan GLCM) */}
         {features?.visualizations && (
-          <FadeIn delay={350} style={{ marginBottom: 8 }}>
+          <FadeInView delay={350} duration={600} style={{ marginBottom: 8 }}>
             <View style={[styles.vizCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <FeatureVisualizations
                 visualizations={features.visualizations}
@@ -757,11 +731,11 @@ export default function ResultScreen() {
                 onZoom={setZoomUri}
               />
             </View>
-          </FadeIn>
+          </FadeInView>
         )}
 
         {/* Lampiran teknis: verifikasi objek + metadata proses */}
-        <FadeIn delay={450}>
+        <FadeInView delay={450} duration={600}>
           <TechnicalDetailsCard
             ood={result?.ood}
             meta={result?.meta}
@@ -771,10 +745,10 @@ export default function ResultScreen() {
             textMuted={colors.textMuted}
             primary={colors.primary}
           />
-        </FadeIn>
+        </FadeInView>
 
         {/* Action buttons */}
-        <FadeIn delay={600} style={styles.actions}>
+        <FadeInView delay={600} duration={600} style={styles.actions}>
           <Pressable
             style={[styles.secondaryButton, { borderColor: colors.border, backgroundColor: colors.card }]}
             onPress={() => router.back()}
@@ -800,7 +774,7 @@ export default function ResultScreen() {
             />
             <Text style={[styles.primaryButtonText, { color: '#FFF' }]}>Kembali ke Beranda</Text>
           </Pressable>
-        </FadeIn>
+        </FadeInView>
       </ScrollView>
 
       <ImageViewerModal

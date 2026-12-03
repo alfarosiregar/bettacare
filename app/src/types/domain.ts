@@ -87,7 +87,7 @@ export interface MaintenanceLog {
   completedAt: string;
 }
 
-/* ── Kategori riwayat ──────────────────────────────────────────────── */
+/* Kategori riwayat */
 
 export type HistoryCategory = 'Semua' | 'Sehat' | 'Terinfeksi';
 

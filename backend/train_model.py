@@ -15,24 +15,10 @@ from tensorflow.keras.applications.mobilenet_v2 import MobileNetV2, preprocess_i
 
 from audit_utils import allocate_dataset, load_manifest, manifest_items, write_json, write_text
 
-# ============================================================================
-# PROTOKOL PENGUJIAN (untuk dokumentasi skripsi)
-# ----------------------------------------------------------------------------
-# 1. Uji AKURASI (domain konsisten): foto dengan kondisi serupa dataset latih
-#    — foto akuarium, ikan mengisi ±1/4 frame, latar gelap/berwarna, pencahayaan
-#    akuarium. Angka akurasi laporan (±91%) SAH hanya untuk domain ini.
-#
-# 2. Uji ROBUSTNESS (dilaporkan terpisah sebagai analisis keterbatasan):
-#    foto internet/jurnalistik/studio (latar putih, ikan ±8% frame). Hasil uji
-#    30 Sep 2026: foto ikan sakit gaya jurnalistik (artikel Kompas) vonis
-#    SEHAT 97.65% — domain shift: RGB mean 200-211 vs dataset 121-125,
-#    kontras GLCM 229 vs maks dataset 137, OOD similarity 0.621 (di bawah
-#    ambang 0.63). Sejak perbaikan logika OOD, kasus seperti ini DITOLAK
-#    sebagai bukan ikan cupang (animal-detection tidak lagi meloloskan citra).
-#    KESIMPULAN: model TIDAK dijamin di luar domain foto akuarium; peringatan
-#    in-app ditambahkan dan augmentasi latih diperlebar (scale 0.5-1.0,
-#    brightness 0.5-2.0).
-# ============================================================================
+# PROTOKOL PENGUJIAN (dokumentasi skripsi):
+# - Uji akurasi memakai foto domain akuarium (±91% hanya sah untuk domain ini).
+# - Uji robustness memakai foto studio/jurnalistik; model TIDAK dijamin di luar
+#   domain itu, karena itu ada OOD check dan augmentasi latih diperlebar.
 
 class HybridDataGenerator(tf.keras.utils.Sequence):
     """
@@ -111,22 +97,10 @@ class HybridDataGenerator(tf.keras.utils.Sequence):
                 img = cv2.resize(img, self.img_size)
                 img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
-            # 2. Augmentasi GEOMETRI dilakukan SEBELUM ekstraksi GLCM agar cabang
-            #    tekstur ikut belajar invariansi framing — konsisten dengan
-            #    inference, di mana GLCM dihitung dari foto pengguna apa adanya.
-            #
-            #    PELAJARAN DARI PENGUJIAN ROBUSTNESS (foto ikan sakit gaya
-            #    jurnalistik/studio, latar putih, ikan ±8% frame): model vonis
-            #    SEHAT 97.65% karena citra begitu jauh dari distribusi latih
-            #    (dataset: latar gelap, ikan ±24% frame; GLCM kontras foto
-            #    jurnalistik 229 vs maks dataset 137; OOD sim 0.621 di bawah
-            #    ambang 0.63 — kini ditolak oleh modul OOD).
-            #    Range augmentasi di bawah diperlebar agar model belajar
-            #    invariansi framing & pencahayaan ekstrem.
+            # 2. Augmentasi GEOMETRI sebelum GLCM, agar cabang tekstur juga
+            #    belajar invariansi framing (konsisten dengan inference).
             if self.augment:
-                # Random scale: crop area tengah 50-100% lalu resize kembali
-                # (70% chance). Simulasi ikan kecil di frame besar — kasus foto
-                # jurnalistik/studio yang sebelumnya membuat model salah.
+                # Crop 50-100% lalu resize: simulasi ikan kecil di frame besar.
                 if np.random.rand() < 0.7:
                     scale = np.random.uniform(0.5, 1.0)
                     h, w = img.shape[:2]
@@ -149,10 +123,7 @@ class HybridDataGenerator(tf.keras.utils.Sequence):
 
             # 4. Augmentasi WARNA (hanya jalur RGB; tidak memengaruhi GLCM)
             if self.augment:
-                # 70% chance untuk mengubah kecerahan secara acak dalam range
-                # lebar 50-200% — mencakup foto studio/jurnalistik berlatar putih
-                # (rata-rata kecerahan 2x dataset akuarium) yang sebelumnya
-                # berada di luar distribusi latih.
+                # Ubah kecerahan 50-200% untuk mencakup foto studio berlatar putih.
                 if np.random.rand() < 0.7:
                     hsv = cv2.cvtColor(img, cv2.COLOR_RGB2HSV)
                     value = np.random.uniform(0.5, 2.0) # 50% s/d 200% brightness

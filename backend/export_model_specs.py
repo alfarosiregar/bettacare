@@ -122,9 +122,7 @@ def main() -> int:
     ]
     for filename, info in feature_check.items():
         lines.append(f"  {filename}: {info}")
-    # train_model.py & main.py wajib mengekstrak 4 fitur. test_full_dataset.py
-    # boleh memakai server (mode lama) atau evaluasi langsung (mode baru);
-    # setelah TASK-ML-05 mode langsung juga memakai 4 fitur yang sama.
+    # train_model.py & main.py wajib mengekstrak 4 fitur GLCM yang sama.
     for filename in ("train_model.py", "main.py"):
         info = feature_check[filename]
         assert info["graycoprops_calls"] >= 4, f"{filename} tidak mengekstrak 4 fitur"

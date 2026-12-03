@@ -286,11 +286,8 @@ def _compute_ood_info(rgb_img: np.ndarray) -> tuple[dict | None, bool]:
             top_idx = np.argsort(probs)[::-1][:10]
             top_animal = bool(_imagenet_is_animal[top_idx].any())
 
-        # Keputusan OOD HANYA memakai cosine similarity terhadap embedding
-        # referensi ikan. Sinyal "hewan terdeteksi" sebelumnya dipakai sebagai
-        # automatic pass, sehingga kucing/anjing/manusia lolos sebagai cupang
-        # (FAR 40%). Sinyal itu kini hanya diagnostik: hewan non-cupang tetap
-        # ditolak bila kemiripannya di bawah ambang.
+        # OOD hanya memakai cosine similarity; "hewan terdeteksi" cuma diagnostik
+        # (dulu dipakai sebagai auto-pass sehingga FAR 40%).
         passed = bool(sim >= OOD_THRESHOLD)
         logger.info(
             "OOD similarity: %.3f (threshold %s); animal_detected=%s; passed=%s",

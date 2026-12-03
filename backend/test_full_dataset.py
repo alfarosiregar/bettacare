@@ -219,9 +219,8 @@ def main() -> int:
     parser.add_argument("--port", default=PORT_DEFAULT)
     args = parser.parse_args()
 
-    # Ambang deployment WAJIB berasal dari hasil kalibrasi. Sebelumnya file ini
-    # bisa tidak ada dan evaluasi diam-diam memakai default 0.50, sehingga
-    # laporan berbeda dari ambang yang dipakai server. Gagal keras lebih baik.
+    # Ambang WAJIB dari hasil kalibrasi; gagal keras agar laporan tidak
+    # diam-diam memakai default 0.50 yang berbeda dari ambang server.
     decision_path = BACKEND_DIR / "decision_threshold.json"
     if not decision_path.exists():
         print(

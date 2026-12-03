@@ -158,9 +158,8 @@ def main_cli() -> int:
     sims_in = np.array([r["similarity"] for r in in_rows])
     sims_ood = np.array([r["similarity"] for r in ood_rows])
 
-    # Ambang yang memisahkan sempurna: di atas similarity OOD tertinggi dan di
-    # bawah similarity ikan terendah. Jika rentangnya ada, titik tengah rentang
-    # adalah pilihan paling robust; jika tidak, pakai Youden's J.
+    # Titik tengah rentang pemisah sempurna (OOD tertinggi..ikan terendah);
+    # jika rentangnya tidak ada, pakai Youden's J.
     band_low = float(sims_ood.max())
     band_high = float(sims_in.min())
     if band_low < band_high:

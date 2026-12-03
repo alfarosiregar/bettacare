@@ -1,9 +1,11 @@
 import { initializeApp, getApps, getApp } from 'firebase/app';
-// getAuth removed
 import { getDatabase } from 'firebase/database';
+import { initializeAuth } from 'firebase/auth';
+// @ts-ignore
+import { getReactNativePersistence } from 'firebase/auth';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
-// ⚠️ PENTING: Ganti nilai-nilai di bawah ini dengan Firebase Config milik Anda!
-// Anda bisa mendapatkannya di Firebase Console -> Project Settings -> General -> Your apps
+// Konfigurasi Firebase (Firebase Console > Project Settings).
 const firebaseConfig = {
   apiKey: "AIzaSyBJfDvuM3gD35pU5ELF4vwH5smkhpdb8Vg",
   authDomain: "bettacare-bb2276.firebaseapp.com",
@@ -15,18 +17,13 @@ const firebaseConfig = {
   databaseURL: "https://bettacare-bb2276-default-rtdb.asia-southeast1.firebasedatabase.app"
 };
 
-// Initialize Firebase only if it hasn't been initialized yet
+// Inisialisasi sekali saja.
 let app;
 if (getApps().length === 0) {
   app = initializeApp(firebaseConfig);
 } else {
   app = getApp();
 }
-
-import { initializeAuth } from 'firebase/auth';
-// @ts-ignore
-import { getReactNativePersistence } from 'firebase/auth';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 
 let authInstance;
 try {

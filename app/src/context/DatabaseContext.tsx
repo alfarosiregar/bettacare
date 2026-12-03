@@ -96,24 +96,27 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
     let checkedTasksMigration = false;
     let checkedMHistoryMigration = false;
 
+    // Pindahkan data lama dari users/$uid/<key> ke root path (sekali per mount).
+    const migrateLegacy = async (key: 'history' | 'aquarium' | 'tasks' | 'maintenance_history') => {
+      try {
+        const legacySnap = await get(ref(db, `users/${user.uid}/${key}`));
+        const legacyVal = legacySnap.val();
+        if (!legacyVal) return false;
+        await set(ref(db, `${key}/${user.uid}`), legacyVal);
+        await remove(ref(db, `users/${user.uid}/${key}`));
+        return true;
+      } catch (e) {
+        console.warn(`Gagal migrasi legacy ${key}:`, e);
+        return false;
+      }
+    };
+
     // 1. Listen to History (Root path: history/$uid)
     const historyRef = query(ref(db, `history/${user.uid}`), orderByChild('createdAt'));
     const unsubHistory = onValue(historyRef, (snapshot) => {
       if (!snapshot.exists() && !checkedHistoryMigration) {
         checkedHistoryMigration = true;
-        // Coba migrasi data lama dari users/$uid/history jika ada
-        get(ref(db, `users/${user.uid}/history`))
-          .then((legacySnap) => {
-            if (legacySnap.exists()) {
-              const legacyVal = legacySnap.val();
-              if (legacyVal) {
-                set(ref(db, `history/${user.uid}`), legacyVal)
-                  .then(() => remove(ref(db, `users/${user.uid}/history`)))
-                  .catch((e) => console.warn('Gagal migrasi history:', e));
-              }
-            }
-          })
-          .catch((e) => console.warn('Gagal cek legacy history:', e));
+        migrateLegacy('history');
       } else {
         checkedHistoryMigration = true;
       }
@@ -133,19 +136,7 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
     const unsubAquarium = onValue(aquariumRef, (snapshot) => {
       if (!snapshot.exists() && !checkedAquariumMigration) {
         checkedAquariumMigration = true;
-        // Coba migrasi data lama dari users/$uid/aquarium jika ada
-        get(ref(db, `users/${user.uid}/aquarium`))
-          .then((legacySnap) => {
-            if (legacySnap.exists()) {
-              const legacyVal = legacySnap.val();
-              if (legacyVal) {
-                set(ref(db, `aquarium/${user.uid}`), legacyVal)
-                  .then(() => remove(ref(db, `users/${user.uid}/aquarium`)))
-                  .catch((e) => console.warn('Gagal migrasi aquarium:', e));
-              }
-            }
-          })
-          .catch((e) => console.warn('Gagal cek legacy aquarium:', e));
+        migrateLegacy('aquarium');
       } else {
         checkedAquariumMigration = true;
       }
@@ -199,23 +190,9 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
       if (data.length === 0) {
         if (!checkedTasksMigration) {
           checkedTasksMigration = true;
-          // Cek apakah ada data tasks lama di users/$uid/tasks
-          get(ref(db, `users/${user.uid}/tasks`))
-            .then((legacySnap) => {
-              if (legacySnap.exists()) {
-                const legacyVal = legacySnap.val();
-                if (legacyVal) {
-                  set(ref(db, `tasks/${user.uid}`), legacyVal)
-                    .then(() => remove(ref(db, `users/${user.uid}/tasks`)))
-                    .catch((e) => console.warn('Gagal migrasi tasks:', e));
-                  return;
-                }
-              }
-              seedDefaultTasks();
-            })
-            .catch(() => {
-              seedDefaultTasks();
-            });
+          migrateLegacy('tasks').then((migrated) => {
+            if (!migrated) seedDefaultTasks();
+          });
         } else {
           seedDefaultTasks();
         }
@@ -230,18 +207,7 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
     const unsubMHistory = onValue(mHistoryRef, (snapshot) => {
       if (!snapshot.exists() && !checkedMHistoryMigration) {
         checkedMHistoryMigration = true;
-        get(ref(db, `users/${user.uid}/maintenance_history`))
-          .then((legacySnap) => {
-            if (legacySnap.exists()) {
-              const legacyVal = legacySnap.val();
-              if (legacyVal) {
-                set(ref(db, `maintenance_history/${user.uid}`), legacyVal)
-                  .then(() => remove(ref(db, `users/${user.uid}/maintenance_history`)))
-                  .catch((e) => console.warn('Gagal migrasi maintenance_history:', e));
-              }
-            }
-          })
-          .catch((e) => console.warn('Gagal cek legacy maintenance_history:', e));
+        migrateLegacy('maintenance_history');
       } else {
         checkedMHistoryMigration = true;
       }

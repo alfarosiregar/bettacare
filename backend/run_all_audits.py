@@ -146,9 +146,7 @@ def validate_test_groupaware() -> tuple[str, str]:
     data = read_json(REPORT_DIR / "comprehensive_evaluation_report.json")
     require(data["n"] == 50, f"n={data['n']} != 50")
 
-    # Ambang pada laporan evaluasi WAJIB sama dengan ambang yang dipakai serving.
-    # Tanpa cek ini, laporan bisa memakai default 0.50 sementara server memakai
-    # nilai lain (masalah nyata yang ditemukan pada audit sebelumnya).
+    # Ambang laporan evaluasi WAJIB sama dengan ambang serving.
     deployed = read_json(DECISION_JSON)["health_threshold"]
     require(
         abs(float(data["primary_threshold"]) - float(deployed)) < 1e-9,
@@ -322,9 +320,8 @@ def build_steps(include_heavy: bool, include_frontend: bool) -> list[AuditStep]:
             [python, "test_preprocessing_integrity.py"], BACKEND_DIR,
             [REPORT_DIR / "preprocessing_audit.txt"], validate_preprocessing,
         ),
-        # Kalibrasi HARUS berjalan sebelum evaluasi: test_full_dataset.py membaca
-        # decision_threshold.json, sehingga urutan terbalik menghasilkan laporan
-        # dengan ambang default (0.50) yang tidak sama dengan ambang serving.
+        # Kalibrasi HARUS sebelum evaluasi: test_full_dataset.py membaca
+        # decision_threshold.json.
         AuditStep(
             "calibration", "Kalibrasi ambang keputusan",
             [python, "calibrate_threshold.py"], BACKEND_DIR,
